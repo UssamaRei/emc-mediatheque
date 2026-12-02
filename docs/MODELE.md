@@ -3,8 +3,8 @@
 ## Périmètre et état
 
 Le modèle couvre le catalogue, les adhérents, leurs formules et les prêts/retours.
-Les neuf entités Doctrine et les trois migrations sont implémentées et vérifiées sur MySQL 8.4.
-Les réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
+Les dix entités Doctrine et les quatre migrations sont implémentées et vérifiées sur MySQL 8.4.
+Les réservations incluent le transfert vers le site de retrait ; les pénalités et prolongations restent à ajouter.
 Le niveau 1 du challenge n'est donc pas encore atteint.
 
 ## Les trois niveaux d'un document
@@ -95,7 +95,7 @@ Ces valeurs sont des enums PHP adossées à des chaînes, stockées en `VARCHAR`
 | `ContributorRole` | `author`, `translator`, `illustrator`, `director` | Auteur, traducteur, illustrateur ou réalisateur. |
 
 L'état physique d'un exemplaire ne représente pas sa disponibilité : un livre en bon état peut être prêté.
-La disponibilité sera calculée avec les prêts et réservations lors de leur implémentation ; aucun booléen `available` n'est prévu dans ce socle.
+La disponibilité tient compte des prêts et des exemplaires retenus pour une réservation ; aucun booléen `available` redondant n'est stocké.
 
 ## ISBN et métadonnées
 
@@ -238,7 +238,7 @@ Les erreurs métier sont des `InvalidLoan` ; les erreurs techniques de verrouill
 `tests/Integration/LoansTest.php` couvre la persistance, les quotas, l'occupation, l'index unique, les références historiques et deux connexions MySQL indépendantes.
 Dans les tests de concurrence, la seconde connexion atteint un délai de verrouillage court, puis une nouvelle tentative après le commit vérifie le refus métier ; les données de ces scénarios sont nettoyées par identifiant.
 
-Les réservations, prolongations, pénalités, imports et changements d'état physique restent à implémenter.
+Les prolongations, pénalités, imports et changements d'état physique restent à implémenter.
 
 ## Jeu de démonstration
 
@@ -251,3 +251,35 @@ Les commandes et la composition du jeu sont détaillées dans le README ; aucune
 ## Back-office
 
 Les huit types de référence disposent de formulaires CRUD. Les modifications passent par un candidat validé puis revise ; les clés étrangères protègent les objets référencés. Les prêts se créent et se clôturent uniquement via les cas d'usage transactionnels. Aucun changement de schéma supplémentaire n'est nécessaire.
+
+## Réservations
+
+```mermaid
+erDiagram
+    LIBRARY_MEMBER ||--o{ RESERVATION : requests
+    EDITION ||--o{ RESERVATION : history
+    LIBRARY ||--o{ RESERVATION : pickup
+    COPY |o--o| RESERVATION : held
+    RESERVATION {
+        int id PK
+        int member_id FK
+        int edition_id FK
+        int active_edition_id FK "nullable"
+        int pickup_id FK
+        int copy_id FK "nullable, historique"
+        int held_copy_id FK,UK "nullable"
+        date created_on
+        string state
+        date hold_until "nullable"
+    }
+```
+
+Le couple membre/édition active est unique. La référence active devient nulle à la fermeture, tandis que membre, édition, site de retrait et copie attribuée restent dans l'historique.
+`ReservationState` contient waiting, transit, ready, collected, cancelled et expired ; les actions métiers contrôlent leurs transitions.
+La création exige une adhésion active. L'allocation choisit une copie en bon état, sans prêt ouvert ni autre retenue active, pour la première demande encore éligible.
+Une demande ready peut être retirée jusqu'à hold_until inclus ; ensuite l'actualisation expire la demande et réattribue la copie.
+Une demande transit attend la réception du personnel ; la réception déplace la copie vers pickup et fixe hold_until au jour de réception plus deux jours.
+L'emprunt d'une copie retenue exige le bénéficiaire, la copie exacte, un état ready et une date dans le délai ; les règles de prêt et de quota continuent de s'appliquer.
+Les services transactionnels verrouillent l'édition avant allocation et recharge des demandes. Les lectures de disponibilité sont verrouillées pour ne pas dépendre d'un instantané périmé.
+Les tests unitaires couvrent les transitions refusées et autorisées ; les tests MySQL couvrent le retour FIFO, les délais, les doublons, l'annulation, l'inéligibilité et les deux sites. Le parcours navigateur couvre création, réception et annulation.
+Le transfert est représenté par la demande et le site courant de la copie ; il n'existe pas encore de journal général des mouvements hors réservation.

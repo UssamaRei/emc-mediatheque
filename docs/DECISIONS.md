@@ -32,8 +32,8 @@
 | --- | --- |
 | Deux éditions d'un même roman sont-elles la même œuvre ? | Oui : une œuvre, deux éditions, puis les exemplaires de chaque édition. |
 | Comment représenter les auteurs multiples, traducteurs et illustrateurs ? | Une contribution par personne, édition et rôle ; plusieurs contributions par édition sont autorisées. |
-| Réservation d'un document présent seulement sur l'autre site ? | À trancher dans la tâche réservations et transferts. |
-| Durée de mise de côté après retour ? | À trancher dans la tâche réservations. |
+| Réservation d'un document présent seulement sur l'autre site ? | Oui, avec choix du site de retrait ; le personnel confirme le transfert à réception avant le retrait. |
+| Durée de mise de côté après retour ? | Trois jours calendaires, jour de disponibilité sur le site de retrait inclus ; en transfert, ce délai commence à réception. |
 | Données Open Library incomplètes ou divergentes ? | À trancher dans la tâche import ISBN ; l'absence d'ISBN, d'éditeur ou d'année est déjà prévue dans le catalogue. |
 
 Cette étape est documentaire : les règles du catalogue ne sont pas encore implémentées ni testées.
@@ -111,3 +111,19 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Erreurs métier et contraintes connues en 422 : expliquer les refus sans masquer les autres exceptions techniques.
 - Pagination à trente lignes : rendre le catalogue de démonstration navigable.
 - Comptes et rôles au niveau 3 : vérifier ce back-office sur le serveur local avant l'authentification.
+
+## 2026-12-02 — Réservations et retrait intersites
+
+- File par édition : conserver le choix de traduction ou de format fait par le lecteur.
+- Ordre par identifiant de création : départager les demandes du même jour sans permettre une priorité par date fournie.
+- Une demande ouverte par membre et édition : empêcher les doublons sans supprimer les demandes terminées.
+- Attribution par ordre FIFO, avec préférence locale à chaque tour : respecter la priorité en limitant les transferts inutiles.
+- Retrait pendant trois jours calendaires, premier jour inclus : rendre le dernier jour de retrait explicite.
+- État transit avant réception : ne pas annoncer une disponibilité sur un site où la copie n'est pas encore arrivée.
+- Réception confirmée par le personnel : déplacer le site courant de l'exemplaire et commencer le délai de retrait.
+- Référence de copie retenue nullable et unique : empêcher une double attribution tout en conservant la copie historique.
+- Référence d'édition active nullable avec unicité membre/édition : permettre une nouvelle demande après annulation, expiration ou retrait.
+- Annulation des demandes devenues inéligibles : ne pas bloquer la file sur une adhésion expirée.
+- Verrou d'édition avant les copies et les prêts : sérialiser allocation, retour et emprunt sur la même édition.
+- Libération puis flush avant réattribution : éviter une collision transitoire de la contrainte unique sur la copie retenue.
+- Actualisation à chaque opération ou sur bouton : traiter les délais sans introduire de tâche planifiée non demandée.

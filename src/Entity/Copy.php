@@ -36,6 +36,11 @@ class Copy
         $this->physicalCondition = $values->physicalCondition;
     }
 
+    public function moveTo(Library $site): void
+    {
+        $this->library = $site;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

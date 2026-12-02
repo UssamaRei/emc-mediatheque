@@ -1,0 +1,15 @@
+{% extends 'office/base.html.twig' %}{% import 'office/value.html.twig' as v %}{% block body %}
+<h1>Réservations</h1><p>{{ total }} demandes · page {{ page }}</p>
+<form method="post" action="{{ path('reserve_create') }}" class="panel"><input type="hidden" name="_token" value="{{ csrf_token('reservations') }}"><h2>Nouvelle demande</h2>
+<label>Adhérent<select required name="member">{% for m in members %}<option value="{{ m.id }}">{{ m.number }} · {{ m.name }}</option>{% endfor %}</select></label>
+<label>Édition<select required name="edition">{% for e in editions %}<option value="{{ e.id }}">#{{ e.id }} · {{ e.work.title }} · {{ e.publisher }} · {{ e.year }}</option>{% endfor %}</select></label>
+<label>Site de retrait<select required name="pickup">{% for s in sites %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label><button>Réserver</button>
+<small>File par édition, dans l'ordre de création. Retrait pendant trois jours calendaires, jour de disponibilité compris. Un transfert doit être réceptionné avant le retrait.</small></form>
+<div class="table"><table><thead><tr><th>ID</th><th>Adhérent</th><th>Édition</th><th>Retrait</th><th>État</th><th>Exemplaire / site actuel</th><th>Dernier jour de retrait</th><th>Actions</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.member.number }}</td><td>#{{ r.edition.id }} · {{ r.edition.work.title }}</td><td>{{ r.pickup.name }}</td><td>{{ {waiting:'En attente',transit:'Transfert à réceptionner',ready:'Disponible',collected:'Retirée',cancelled:'Annulée',expired:'Expirée'}[r.state.value] }}</td><td>{% if r.copy %}{{ r.copy.inventoryCode }} · {{ r.copy.library.name }}{% else %}—{% endif %}</td><td>{{ r.holdUntil ? r.holdUntil.format('Y-m-d') : '—' }}</td><td>
+{% if r.state.value in ['waiting','transit','ready'] %}<form method="post" action="{{ path('reserve_cancel',{id:r.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('reservations') }}"><button>Annuler</button></form>{% endif %}
+{% if r.state.value == 'transit' %}<form method="post" action="{{ path('reserve_receive',{id:r.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('reservations') }}"><button>Confirmer l'arrivée sur site</button></form>{% endif %}
+<form method="post" action="{{ path('reserve_refresh',{id:r.edition.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('reservations') }}"><button>Actualiser la file</button></form>
+</td></tr>{% else %}<tr><td colspan="8">Aucune réservation.</td></tr>{% endfor %}</tbody></table></div>
+<p>Le retrait s'enregistre depuis <a href="{{ path('office',{type:'loans'}) }}">Prêts et retours</a>. L'actualisation traite les délais dépassés et libère les copies pour la suite de la file.</p>
+<div class="pagination">{% if page > 1 %}<a href="{{ path('reservations',{page:page-1}) }}">← Précédent</a>{% endif %}{% if page*30 < total %}<a href="{{ path('reservations',{page:page+1}) }}">Suivant →</a>{% endif %}</div>{% endblock %}

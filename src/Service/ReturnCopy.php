@@ -22,12 +22,23 @@ final readonly class ReturnCopy
 
     private function close(int $id, \DateTimeImmutable $day): void
     {
+        $loan = $this->lockedLoan($id);
+        $loan->returnOn($day);
+        $this->em->flush();
+        (new AllocateReservation($this->em))->allocate($loan->getCopy()->getEdition(), $day);
+    }
+
+    private function lockedLoan(int $id): Loan
+    {
+        $existing = $this->em->find(Loan::class, $id);
+        if (!$existing) { throw new InvalidLoan('Loan does not exist.'); }
+        $this->em->refresh($existing->getCopy()->getEdition(), LockMode::PESSIMISTIC_WRITE);
         $loan = $this->em->createQuery('SELECT l FROM App\Entity\Loan l WHERE l.id = :id')
             ->setParameter('id', $id)->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)->getOneOrNullResult();
         if ($loan === null) {
             throw new InvalidLoan('Loan does not exist.');
         }
-        $loan->returnOn($day);
+        return $loan;
     }
 }

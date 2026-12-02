@@ -143,4 +143,30 @@ final class OfficeTest extends WebTestCase
         yield ['members', ['number'=>'BAD','name'=>'Essai','plan'=>'@plans','startsOn'=>'2026-02-30','expiresOn'=>'2026-12-31']];
         yield ['editions', ['work'=>'2147483647','isbn'=>'','publisher'=>'Essai','year'=>'2026']];
     }
+
+    public function testReservationAndTransferBrowserFlow(): void
+    {
+        $page = $this->client->request('GET', '/reservations');
+        self::assertResponseIsSuccessful();
+        $token = $page->filter('input[name="_token"]')->first()->attr('value');
+        $member = $this->em->getRepository(RecordScreen::TYPES['members'])->findOneBy(['number'=>'DEMO-021']);
+        $copy = $this->em->getRepository(RecordScreen::TYPES['copies'])->findOneBy(['inventoryCode'=>'N-050-A']);
+        $site = $this->em->getRepository(RecordScreen::TYPES['libraries'])->findOneBy(['code'=>'SUD']);
+        $this->client->request('POST', '/reservations', ['_token'=>$token,'member'=>$member->getId(),'edition'=>$copy->getEdition()->getId(),'pickup'=>$site->getId()]);
+        self::assertResponseRedirects('/reservations');
+        $this->receiveAndCancel($token);
+    }
+
+    private function receiveAndCancel(string $token): void
+    {
+        $id = $this->em->getConnection()->fetchOne('SELECT MAX(id) FROM reservation');
+        $page = $this->client->request('GET', '/reservations');
+        self::assertStringContainsString("Confirmer l'arrivée", $page->text());
+        $this->client->request('POST', '/reservations/'.$id.'/receive', ['_token'=>$token]);
+        self::assertResponseRedirects();
+        self::assertSame('ready', $this->em->getConnection()->fetchOne('SELECT state FROM reservation WHERE id = ?', [$id]));
+        $this->client->request('POST', '/reservations/'.$id.'/cancel', ['_token'=>$token]);
+        self::assertResponseRedirects();
+        self::assertSame('cancelled', $this->em->getConnection()->fetchOne('SELECT state FROM reservation WHERE id = ?', [$id]));
+    }
 }

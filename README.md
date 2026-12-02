@@ -6,7 +6,7 @@ Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-me
 
 ## État actuel
 
-Le catalogue, les adhésions et les prêts disposent de neuf entités Doctrine, de trois migrations MySQL et de 203 tests automatisés.
+Le catalogue, les adhésions, les prêts et les réservations disposent de dix entités Doctrine et de quatre migrations MySQL.
 Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
 Les emprunts contrôlent la validité de l'adhésion, le quota, l'état physique et la disponibilité de l'exemplaire ; les retours libèrent l'exemplaire et conservent l'historique.
 Les échéances suivent la durée de la formule, plafonnée à l'expiration de l'adhésion ; les transactions protègent les emprunts concurrents.
@@ -68,7 +68,7 @@ La date de référence est le jour courant au Maroc. Pour reproduire exactement 
 php bin/console app:demo --date=2026-12-02
 ```
 
-La commande vérifie que les neuf tables applicatives sont vides, puis charge le jeu dans une seule transaction.
+La commande vérifie que les dix tables applicatives sont vides, puis charge le jeu dans une seule transaction ; les réservations sont initialement vides.
 Une base occupée est refusée, y compris lors d'un second lancement : aucun enregistrement existant n'est purgé ni remplacé.
 La date doit être un jour valide au format `YYYY-MM-DD`, dans les années 1001 à 9998, afin de garder les périodes relatives compatibles avec MySQL.
 
@@ -107,7 +107,7 @@ php bin/console doctrine:schema:validate
 php bin/phpunit
 ```
 
-Résultat vérifié : **203 tests, 462 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts et les parcours navigateur.
+Résultat vérifié : **227 tests, 522 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts et les parcours navigateur.
 Le rollback puis la réapplication de chaque migration ont également été vérifiés sur la base de test.
 La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
 Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; ils annulent leurs transactions ou suppriment leurs seules données de test après les scénarios nécessitant des commits réels.
@@ -115,7 +115,7 @@ Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; 
 ## Travail restant
 
 - Niveau 1 : livrables en place ; maintenir les vérifications lors des évolutions.
-- Niveau 2 : file de réservations, prolongations, pénalités de retard, gestion des pertes et dégradations, avec tests.
+- Niveau 2 : prolongations, pénalités de retard, gestion des pertes et dégradations, avec tests.
 - Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
 - Niveau 4 : import ISBN avec Open Library.
 - Niveau 5 : lancement Docker de l'application complète, guide INSTALL.md et vérification sur machine propre.
@@ -132,3 +132,16 @@ Les prêts proposent un choix de membre/exemplaire et un bouton de retour ; la d
 Toutes les mutations utilisent POST et CSRF. Les règles métier, doublons et références bloquant une suppression donnent un message de refus ; revenir au formulaire avec le navigateur pour corriger les champs.
 Les prêts ne disposent pas de modification ni de suppression générique : les opérations passent par les services transactionnels.
 Les tests navigateur couvrent les huit parcours CRUD, les pages et formulaires, les refus de validation/CSRF, les références et le parcours emprunt/retour.
+
+## Réservations
+
+Ouvrir http://127.0.0.1:8000/reservations depuis le menu. Choisir un adhérent actif, une édition et le site de retrait.
+La file suit les identifiants de création : un membre ne peut avoir qu'une demande ouverte par édition.
+Une copie libre est attribuée immédiatement ; sinon le retour d'un prêt attribue la copie à la première demande éligible.
+Dans chaque tour de file, une copie présente sur le site de retrait est préférée ; sinon la demande passe en transfert.
+Le bouton « Confirmer l'arrivée sur site » confirme la réception physique et met à jour le site de l'exemplaire.
+Le délai de retrait comprend trois jours calendaires, jour de disponibilité compris ; il commence à réception pour un transfert.
+Le retrait s'enregistre dans Prêts et retours : seul le membre bénéficiaire peut emprunter une copie retenue.
+L'annulation et l'expiration libèrent la copie pour la suite de la file ; une adhésion devenue inactive est retirée de la file.
+Les délais sont traités aux opérations d'emprunt, retour, réservation et réception, ou par le bouton « Actualiser la file » ; aucun traitement planifié n'est configuré.
+Les demandes terminées restent visibles dans l'historique. Les prolongations et pénalités restent à implémenter.
