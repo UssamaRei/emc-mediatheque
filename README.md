@@ -4,7 +4,7 @@ Sujet 4 du PFE Challenge EMC : gérer le catalogue, les adhérents, les prêts e
 
 ## État actuel
 
-Le socle Symfony 7.4 est installé. Aucun niveau métier n'est encore atteint.
+Le socle Symfony 7.4 est installé et le modèle du catalogue est décrit dans [docs/MODELE.md](docs/MODELE.md). Aucun niveau métier n'est encore atteint.
 La base MySQL, les entités, les migrations, les tests métier et les écrans seront ajoutés par petites étapes.
 
 ## Prérequis
@@ -60,4 +60,5 @@ Aucune règle métier n'est encore écrite : les tests succès/échec seront ajo
 - Niveau 5 : lancement Docker et guide INSTALL.md.
 - Rendu : dépôt GitHub public, note conceptuelle PDF d'une page et traces IA facultatives.
 
-Les décisions sont consignées dans `docs/DECISIONS.md`. Les règles de développement figurent dans `AGENTS.md`.
+Le modèle du catalogue et son diagramme sont dans [docs/MODELE.md](docs/MODELE.md).
+Les décisions sont consignées dans [docs/DECISIONS.md](docs/DECISIONS.md). Les règles de développement figurent dans `AGENTS.md`.
