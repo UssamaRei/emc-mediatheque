@@ -247,3 +247,7 @@ Les dix œuvres à plusieurs éditions illustrent la distinction œuvre/édition
 La date de référence pilote les périodes d'adhésion et les scénarios de prêt : dix retours, six prêts non échus et quatre retards.
 `tests/Integration/DemoTest.php` vérifie les volumes, relations, états et quotas ainsi que le refus d'une base occupée et d'une date invalide.
 Les commandes et la composition du jeu sont détaillées dans le README ; aucune modification de schéma n'est nécessaire pour ce chargement.
+
+## Back-office
+
+Les huit types de référence disposent de formulaires CRUD. Les modifications passent par un candidat validé puis revise ; les clés étrangères protègent les objets référencés. Les prêts se créent et se clôturent uniquement via les cas d'usage transactionnels. Aucun changement de schéma supplémentaire n'est nécessaire.

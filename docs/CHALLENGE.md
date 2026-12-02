@@ -21,13 +21,13 @@ Cette liste suit les livrables ; elle ne constitue pas une auto-attribution de p
 
 | Niveau | Déjà vérifié | Reste à faire avant de le considérer atteint |
 | --- | --- | --- |
-| 1 — Modéliser | Entités et diagrammes, migrations MySQL, intégrité, tests ; données de démonstration avec quelques centaines de documents, adhérents et prêts en cours/passés. | Back-office des objets principaux. |
+| 1 — Modéliser | Modèle, migrations, données de démonstration et back-office CRUD des objets principaux ; parcours emprunt/retour testé. | Livrables en place et vérifiés localement. |
 | 2 — Règles | Validation du catalogue ; adhésion active, limites et durées de prêt, retours, disponibilité, protection des emprunts concurrents. | File de réservation, prolongations conditionnelles, pénalités, gestion des pertes et dégradations, tests de chaque règle. |
-| 3 — Produit | Aucun écran applicatif. | Comptes adhérent/bibliothécaire/administrateur, catalogue avec recherche, espace adhérent, statistiques demandées. |
+| 3 — Produit | Back-office local et parcours emprunt/retour. | Comptes adhérent/bibliothécaire/administrateur, catalogue avec recherche, espace adhérent, statistiques demandées. |
 | 4 — Open Library | ISBN-10/13 validés et normalisés localement. | Import ISBN avec titre, auteurs, éditeur et couverture, à l'unité et par lot ; gestion des données incomplètes ou divergentes. |
 | 5 — Livrer | Service MySQL local via Compose. | Application complète démarrable par une commande, migrations et démo, INSTALL.md, vérification sur machine propre. |
 
-**Aucun niveau complet n'est encore atteint.** Le service MySQL seul ne constitue pas le niveau 5.
+**Niveau 1 implémenté et vérifié localement.** Les niveaux suivants restent incomplets ; le service MySQL seul ne constitue pas le niveau 5.
 
 ## Rendu avant le 2 décembre 2026 à 22h00, heure du Maroc
 

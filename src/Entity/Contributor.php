@@ -22,6 +22,11 @@ class Contributor
         }
     }
 
+    public function revise(self $values): void
+    {
+        $this->name = $values->name;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

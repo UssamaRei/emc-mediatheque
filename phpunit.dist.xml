@@ -4,6 +4,7 @@
          bootstrap="tests/bootstrap.php" colors="true" cacheDirectory=".phpunit.cache"
          failOnWarning="true" failOnRisky="true" failOnDeprecation="true">
     <php>
+        <server name="SHELL_VERBOSITY" value="-1"/>
         <server name="APP_ENV" value="test" force="true"/>
         <server name="APP_DEBUG" value="1"/>
         <server name="KERNEL_CLASS" value="App\Kernel"/>

@@ -99,3 +99,15 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Personnes et publications synthétiques, ISBN absents : fournir des données partageables sans données personnelles ni fausse attribution d'un ISBN réel.
 - Membres actifs, expirés et futurs ; prêts retournés, actuels et en retard : préparer les parcours du back-office avec des situations vérifiables.
 - Création par les entités et contrôle des quotas dans les tests du jeu : garder des scénarios métier cohérents sans désactiver les contraintes de la base.
+
+## 2026-12-02 — Back-office
+
+- Twig et CSS local : fournir les écrans sans chaîne de compilation front supplémentaire.
+- Registre fermé et champs issus des constructeurs : partager les formulaires sans accepter une classe arbitraire depuis une requête.
+- Candidat validé puis méthode revise : vérifier les invariants avant modification, en conservant l'identifiant de l'objet persistant.
+- Un service par opération : RecordScreen, SaveRecord et DeleteRecord gardent les actions de contrôleur courtes.
+- Prêts hors du CRUD : préserver les transactions de BorrowCopy/ReturnCopy et l'historique.
+- POST et CSRF pour chaque mutation : protéger les formulaires contre les requêtes intersites.
+- Erreurs métier et contraintes connues en 422 : expliquer les refus sans masquer les autres exceptions techniques.
+- Pagination à trente lignes : rendre le catalogue de démonstration navigable.
+- Comptes et rôles au niveau 3 : vérifier ce back-office sur le serveur local avant l'authentification.

@@ -44,6 +44,14 @@ class Edition
         return $name === '' ? null : $name;
     }
 
+    public function revise(self $values): void
+    {
+        $this->work = $values->work;
+        $this->isbn = $values->isbn;
+        $this->publisher = $values->publisher;
+        $this->year = $values->year;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

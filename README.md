@@ -6,12 +6,12 @@ Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-me
 
 ## État actuel
 
-Le catalogue, les adhésions et les prêts disposent de neuf entités Doctrine, de trois migrations MySQL et de 185 tests automatisés.
+Le catalogue, les adhésions et les prêts disposent de neuf entités Doctrine, de trois migrations MySQL et de 203 tests automatisés.
 Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
 Les emprunts contrôlent la validité de l'adhésion, le quota, l'état physique et la disponibilité de l'exemplaire ; les retours libèrent l'exemplaire et conservent l'historique.
 Les échéances suivent la durée de la formule, plafonnée à l'expiration de l'adhésion ; les transactions protègent les emprunts concurrents.
 Un jeu de démonstration reproductible fournit 300 œuvres et 620 exemplaires, avec adhérents et prêts en cours/passés.
-**Aucun niveau complet n'est encore atteint** : le back-office reste à réaliser pour le niveau 1.
+**Niveau 1 implémenté et vérifié localement** : modèle, migrations, données de démonstration et back-office des objets principaux. Les niveaux suivants restent partiels.
 
 ## Prérequis
 
@@ -93,7 +93,7 @@ Pour démarrer le serveur PHP de développement :
 php -S 127.0.0.1:8000 -t public
 ```
 
-Il n'y a pas encore de page applicative ; le catalogue, les adhésions et les prêts sont vérifiés par les tests et les commandes Doctrine.
+Ouvrir http://127.0.0.1:8000 pour accéder au back-office. Les comptes et rôles restent à réaliser au niveau 3 ; le serveur de développement est lié à 127.0.0.1.
 Arrêter PHP avec Ctrl+C ; arrêter MySQL sans supprimer les données avec `docker compose --env-file .env.local stop database`.
 
 ## Vérification
@@ -107,14 +107,14 @@ php bin/console doctrine:schema:validate
 php bin/phpunit
 ```
 
-Résultat vérifié : **185 tests, 377 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts.
+Résultat vérifié : **203 tests, 462 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts et les parcours navigateur.
 Le rollback puis la réapplication de chaque migration ont également été vérifiés sur la base de test.
 La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
 Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; ils annulent leurs transactions ou suppriment leurs seules données de test après les scénarios nécessitant des commits réels.
 
 ## Travail restant
 
-- Niveau 1 : back-office des objets principaux.
+- Niveau 1 : livrables en place ; maintenir les vérifications lors des évolutions.
 - Niveau 2 : file de réservations, prolongations, pénalités de retard, gestion des pertes et dégradations, avec tests.
 - Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
 - Niveau 4 : import ISBN avec Open Library.
@@ -124,3 +124,11 @@ Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; 
 Le modèle du catalogue et des adhésions, avec les diagrammes, est dans [docs/MODELE.md](docs/MODELE.md).
 Les décisions sont consignées dans [docs/DECISIONS.md](docs/DECISIONS.md). Les règles de développement figurent dans `AGENTS.md`.
 Le suivi des exigences de l'archive est dans [docs/CHALLENGE.md](docs/CHALLENGE.md).
+
+## Back-office
+
+Les listes paginées proposent création, modification et suppression pour les sites, œuvres, éditions, exemplaires, contributeurs, contributions, formules et adhérents.
+Les prêts proposent un choix de membre/exemplaire et un bouton de retour ; la date est le jour courant du Maroc et l'historique est conservé.
+Toutes les mutations utilisent POST et CSRF. Les règles métier, doublons et références bloquant une suppression donnent un message de refus ; revenir au formulaire avec le navigateur pour corriger les champs.
+Les prêts ne disposent pas de modification ni de suppression générique : les opérations passent par les services transactionnels.
+Les tests navigateur couvrent les huit parcours CRUD, les pages et formulaires, les refus de validation/CSRF, les références et le parcours emprunt/retour.

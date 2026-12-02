@@ -28,6 +28,14 @@ class Copy
         }
     }
 
+    public function revise(self $values): void
+    {
+        $this->edition = $values->edition;
+        $this->library = $values->library;
+        $this->inventoryCode = $values->inventoryCode;
+        $this->physicalCondition = $values->physicalCondition;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

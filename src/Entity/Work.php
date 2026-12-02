@@ -25,6 +25,12 @@ class Work
         }
     }
 
+    public function revise(self $values): void
+    {
+        $this->title = $values->title;
+        $this->kind = $values->kind;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

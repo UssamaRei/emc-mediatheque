@@ -57,6 +57,15 @@ class Member
         return $date >= (int) $this->startsOn->format('Ymd') && $date <= (int) $this->expiresOn->format('Ymd');
     }
 
+    public function revise(self $values): void
+    {
+        $this->number = $values->number;
+        $this->name = $values->name;
+        $this->plan = $values->plan;
+        $this->startsOn = $values->startsOn;
+        $this->expiresOn = $values->expiresOn;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

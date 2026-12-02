@@ -46,6 +46,14 @@ class SubscriptionPlan
         }
     }
 
+    public function revise(self $values): void
+    {
+        $this->code = $values->code;
+        $this->name = $values->name;
+        $this->maxLoans = $values->maxLoans;
+        $this->loanDays = $values->loanDays;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

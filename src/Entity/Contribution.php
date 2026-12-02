@@ -21,6 +21,13 @@ class Contribution
     ) {
     }
 
+    public function revise(self $values): void
+    {
+        $this->edition = $values->edition;
+        $this->contributor = $values->contributor;
+        $this->role = $values->role;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

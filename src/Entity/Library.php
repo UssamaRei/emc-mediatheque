@@ -28,6 +28,12 @@ class Library
         }
     }
 
+    public function revise(self $values): void
+    {
+        $this->code = $values->code;
+        $this->name = $values->name;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
