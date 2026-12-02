@@ -59,4 +59,11 @@ final class LoanPolicyTest extends TestCase
     {
         $this->expectException(InvalidLoan::class); $this->loan()->report(CopyCondition::Good, new \DateTimeImmutable('2026-12-02'));
     }
+    public function testCalendarDatesCannotBeExtendedThroughTimezoneOffsets(): void
+    {
+        $member=new Member('ZONE','Démo',new SubscriptionPlan('ZONE','Plan',3,21),
+            new \DateTimeImmutable('2026-01-01'),new \DateTimeImmutable('2026-12-23T00:00:00-10:00'));
+        $loan=new Loan($member,$this->loan()->getCopy(),new \DateTimeImmutable('2026-12-02T00:00:00+01:00'));
+        $this->expectException(InvalidLoan::class);$loan->renew(new \DateTimeImmutable('2026-12-10'));
+    }
 }

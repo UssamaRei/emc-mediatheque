@@ -4,7 +4,7 @@
 - Dépôt public : https://github.com/UssamaRei/emc-mediatheque
 - Note conceptuelle : output/pdf/note-conceptuelle.pdf, une page, rendue et vérifiée.
 - Bonus IA : output/ai/traces-ia.zip, local et ignoré par Git pour ne pas publier les conversations.
-- Référence de validation : 247 tests, 584 assertions ; PHP 8.2, Symfony 7.4, MySQL 8.4.
+- Référence de validation : 257 tests, 610 assertions ; PHP 8.2, Symfony 7.4, MySQL 8.4.
 - Installation : INSTALL.md et start.ps1.
 
 ## Email à envoyer par le candidat

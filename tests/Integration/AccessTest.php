@@ -73,4 +73,24 @@ final class AccessTest extends WebTestCase
         self::assertResponseRedirects('/login');
         $this->client->request('GET','/dashboard'); self::assertResponseRedirects('/login');
     }
+    public function testPublicDetailsShowBibliographicContributors(): void
+    {
+        $work=$this->em->getRepository(\App\Entity\Work::class)->findOneBy([]);
+        $this->client->request('GET','/catalogue/'.$work->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main','Contributeur Démo');
+    }
+    public function testMemberReservationCannotImpersonateAnotherMember(): void
+    {
+        $this->client->loginUser($this->accounts['member']);
+        $page=$this->client->request('GET','/member');
+        $token=$page->filter('input[name="_token"]')->first()->attr('value');
+        $edition=$this->em->getConnection()->fetchOne('SELECT MIN(id) FROM edition');
+        $site=$this->em->getConnection()->fetchOne('SELECT MIN(id) FROM library');
+        $this->client->request('POST','/member/reserve',['_token'=>$token,'edition'=>$edition,'pickup'=>$site,'member'=>2147483647]);
+        self::assertResponseRedirects('/member');
+        self::assertSame($this->accounts['member']->getMember()->getId(),(int)$this->em->getConnection()->fetchOne('SELECT member_id FROM reservation'));
+        $id=$this->em->getConnection()->fetchOne('SELECT id FROM reservation');
+        $this->client->request('POST','/member/cancel/'.$id,['_token'=>$token]);self::assertResponseRedirects('/member');
+    }
 }

@@ -31,11 +31,15 @@ final class ImportTest extends KernelTestCase
         $service=new ImportBooks($this->em,new OpenLibrary($client));
         $reports=$service->import("0-306-40615-2\n9780804429573");
         self::assertCount(2,$reports);
+        $this->checkImportedEdition();
+        $service->import('9780306406157');self::assertSame(1,$client->getRequestsCount());
+        self::assertSame(1,$this->em->getRepository(Work::class)->count([]));
+    }
+    private function checkImportedEdition(): void
+    {
         $book=$this->em->getRepository(Edition::class)->findOneBy(['isbn'=>'9780306406157']);
         self::assertSame(1981,$book->getYear());self::assertNotNull($book->getCoverUrl());
         self::assertSame(1,$this->em->getRepository(Contribution::class)->count([]));
-        $service->import('9780306406157');self::assertSame(1,$client->getRequestsCount());
-        self::assertSame(1,$this->em->getRepository(Work::class)->count([]));
     }
     public function testMissingOptionalMetadataDoesNotInventValues(): void
     {

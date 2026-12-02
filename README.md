@@ -70,7 +70,7 @@ Pour créer les comptes locaux, définir DEMO_PASSWORD dans le processus puis la
 
 ## Vérification
 
-Dernière suite complète : **247 tests, 584 assertions**. Les tests couvrent les invariants, MySQL, deux connexions concurrentes, les formulaires, permissions et imports avec API simulée.
+Dernière suite complète : **257 tests, 610 assertions**. Les tests couvrent les invariants, MySQL, deux connexions concurrentes, les formulaires, permissions et imports avec API simulée.
 L'API Books Open Library a également été appelée en lecture seule ; ses données restent à vérifier par le personnel.
 La livraison Docker est vérifiée dans des conteneurs isolés avec un volume de base neuf, sans vendor local.
 

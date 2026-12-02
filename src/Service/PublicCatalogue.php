@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Service;
-use App\Entity\{Work, Edition, Loan};
+use App\Entity\{Work, Edition, Loan, Contribution};
 use Doctrine\ORM\EntityManagerInterface;
 final readonly class PublicCatalogue
 {
@@ -17,8 +17,9 @@ final readonly class PublicCatalogue
     public function details(int $id): array
     {
         $work = $this->em->find(Work::class, $id) ?? throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
-        return ['work'=>$work,'editions'=>$this->em->getRepository(Edition::class)->findBy(['work'=>$work]),
-            'copies'=>$this->copies($id)];
+        $editions=$this->em->getRepository(Edition::class)->findBy(['work'=>$work]);
+        return ['work'=>$work,'editions'=>$editions,'copies'=>$this->copies($id),
+            'credits'=>$this->em->getRepository(Contribution::class)->findBy(['edition'=>$editions])];
     }
     private function copies(int $work): array
     {

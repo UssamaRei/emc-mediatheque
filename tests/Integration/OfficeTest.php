@@ -142,6 +142,14 @@ final class OfficeTest extends WebTestCase
         $this->post($type, 0, $values);
         self::assertResponseStatusCodeSame(422);
     }
+    public function testLoanedCopyCannotBeChangedThroughCatalogue(): void
+    {
+        $copy=$this->em->getRepository(RecordScreen::TYPES['copies'])->findOneBy(['inventoryCode'=>'N-006-A']);
+        $this->post('copies',$copy->getId(),['edition'=>(string)$copy->getEdition()->getId(),
+            'library'=>(string)$copy->getLibrary()->getId(),'inventoryCode'=>'TAMPER','physicalCondition'=>'lost']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('good',$this->em->getConnection()->fetchOne('SELECT physical_condition FROM copy WHERE id = ?',[$copy->getId()]));
+    }
 
     public static function invalidRecords(): iterable
     {

@@ -2,9 +2,9 @@
 
 ## Périmètre et état
 
-Le modèle couvre le catalogue, les adhérents, leurs formules et les prêts/retours.
-Les dix entités Doctrine et les quatre migrations sont implémentées et vérifiées sur MySQL 8.4.
-Les réservations incluent le transfert vers le site de retrait ; les pénalités et prolongations restent à ajouter.
+Le modèle couvre le catalogue, les adhérents, formules, prêts/retours, réservations et comptes.
+Les onze entités Doctrine et les sept migrations sont implémentées et vérifiées sur MySQL 8.4.
+Les réservations incluent le transfert vers le site de retrait ; pénalités et prolongations sont détaillées en fin de document.
 Le niveau 1 du challenge n'est donc pas encore atteint.
 
 ## Les trois niveaux d'un document
@@ -238,7 +238,7 @@ Les erreurs métier sont des `InvalidLoan` ; les erreurs techniques de verrouill
 `tests/Integration/LoansTest.php` couvre la persistance, les quotas, l'occupation, l'index unique, les références historiques et deux connexions MySQL indépendantes.
 Dans les tests de concurrence, la seconde connexion atteint un délai de verrouillage court, puis une nouvelle tentative après le commit vérifie le refus métier ; les données de ces scénarios sont nettoyées par identifiant.
 
-Les prolongations, pénalités, imports et changements d'état physique restent à implémenter.
+Les prolongations, pénalités, imports et incidents sont décrits dans les compléments de livraison en fin de document.
 
 ## Jeu de démonstration
 
@@ -289,3 +289,18 @@ Le transfert est représenté par la demande et le site courant de la copie ; il
 Loan stocke renewals (une prolongation maximale) et replacement_cents. La pénalité de retard est calculée en centimes jusqu'au retour, à 100 centimes par jour après échéance, plafonnée à 5000 ; perte et dégradation ajoutent respectivement 20000 et 5000 centimes. Le cas d'usage verrouille l'édition et refuse une prolongation en présence de toute réservation ouverte.
 Account relie éventuellement un adhérent à un identifiant unique, un mot de passe haché et un rôle enum. Le rôle adhérent impose un lien métier ; bibliothécaire et administrateur ne l'exigent pas. Les permissions de routes et les contrôles de propriété protègent les opérations membres.
 Edition porte une cover_url facultative, limitée aux couvertures HTTPS Open Library. L'import crée les relations auteur/contribution sans remplacer un ISBN déjà présent.
+
+```mermaid
+erDiagram
+    LIBRARY_MEMBER |o--o| ACCOUNT : login
+    ACCOUNT {
+        int id PK
+        string login UK
+        string password "haché"
+        string role
+        int member_id FK,UK "nullable"
+    }
+```
+
+Les éditions disposent d'une cover_url facultative. Les prêts stockent renewals et replacement_cents ; la pénalité de retard dépend de l'échéance et du jour de retour, sans table de paiement.
+Les modifications de copies déjà prêtées ou retenues sont refusées dans le CRUD : leur état se traite par les opérations de circulation, sous transaction.

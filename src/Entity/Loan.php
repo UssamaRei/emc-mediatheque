@@ -75,7 +75,7 @@ class Loan
         $next = $this->dueOn->modify('+'.$this->member->getPlan()->getLoanDays().' days');
         $end = $this->member->getExpiresOn();
         $next = (int)$next->format('Ymd') > (int)$end->format('Ymd') ? $end : $next;
-        if ($next <= $this->dueOn) { throw new InvalidLoan('Membership expiry prevents extending this loan.'); }
+        if ((int)$next->format('Ymd') <= (int)$this->dueOn->format('Ymd')) { throw new InvalidLoan('Membership expiry prevents extending this loan.'); }
         $this->dueOn = $next;
         ++$this->renewals;
     }

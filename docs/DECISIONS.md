@@ -157,3 +157,11 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Secrets générés au premier lancement et conservés hors Git : permettre la démonstration sans mot de passe public fixe.
 - Note conceptuelle limitée à une page et contrôlée visuellement : respecter le livrable de synthèse.
 - Traces IA expurgées et gardées locales : préparer le bonus sans publier la conversation dans le dépôt public.
+
+## 2026-12-02 — Revue finale
+
+- Renouvellement comparé en jours calendaires, indépendamment du décalage horaire : éviter une prolongation fictive du même jour.
+- Copies prêtées ou retenues exclues des modifications génériques : empêcher de contourner les incidents et allocations par le catalogue.
+- Cache de production vidé au démarrage du conteneur : éviter de conserver un conteneur de services périmé après une mise à jour de l'image.
+- Contributeurs affichés sur la fiche publique : rendre visibles les auteurs et rôles importés.
+- Tests de lien compte/adhérent et d'identité des réservations : vérifier aussi les invariants et les tentatives d'impersonation, au-delà des pages de connexion.
