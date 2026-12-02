@@ -6,9 +6,10 @@ Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-me
 
 ## État actuel
 
-Le catalogue dispose de six entités Doctrine, d'une migration MySQL et de 85 tests automatisés.
+Le catalogue et les adhésions disposent de huit entités Doctrine, de deux migrations MySQL et de 150 tests automatisés.
 Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
-**Aucun niveau complet n'est encore atteint** : les adhérents, prêts, données de démonstration et écrans restent à réaliser.
+Les adhérents ont un numéro unique, une formule et une période de validité ; les formules définissent quota et durée de prêt, dont l'application sera ajoutée avec les emprunts.
+**Aucun niveau complet n'est encore atteint** : les prêts, données de démonstration et écrans restent à réaliser.
 
 ## Prérequis
 
@@ -57,7 +58,7 @@ Pour démarrer le serveur PHP de développement :
 php -S 127.0.0.1:8000 -t public
 ```
 
-Il n'y a pas encore de page applicative ; le catalogue est vérifié par les tests et les commandes Doctrine.
+Il n'y a pas encore de page applicative ; le catalogue et les adhésions sont vérifiés par les tests et les commandes Doctrine.
 Arrêter PHP avec Ctrl+C ; arrêter MySQL sans supprimer les données avec `docker compose --env-file .env.local stop database`.
 
 ## Vérification
@@ -71,20 +72,20 @@ php bin/console doctrine:schema:validate
 php bin/phpunit
 ```
 
-Résultat vérifié : **85 tests, 157 assertions**, sur PHP 8.2 et MySQL 8.4.
-Le rollback puis la réapplication de la migration ont également été vérifiés sur la base de test.
+Résultat vérifié : **150 tests, 278 assertions**, sur PHP 8.2 et MySQL 8.4.
+Le rollback puis la réapplication de chaque migration ont également été vérifiés sur la base de test.
 La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
 Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` et annulent leurs transactions après chaque test.
 
 ## Travail restant
 
-- Niveau 1 : adhérents, abonnements, prêts, données de démonstration et back-office ; compléter le modèle et les migrations correspondants.
+- Niveau 1 : prêts, données de démonstration et back-office ; compléter le modèle et les migrations correspondants.
 - Niveau 2 : prêts selon abonnement, file de réservations, prolongations, retards, pertes et dégradations, avec tests.
 - Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
 - Niveau 4 : import ISBN avec Open Library.
 - Niveau 5 : lancement Docker de l'application complète, guide INSTALL.md et vérification sur machine propre.
 - Rendu : note conceptuelle PDF d'une page et traces IA facultatives ; maintenir les pushes sur `main` jusqu'à l'échéance.
 
-Le modèle du catalogue et son diagramme sont dans [docs/MODELE.md](docs/MODELE.md).
+Le modèle du catalogue et des adhésions, avec les diagrammes, est dans [docs/MODELE.md](docs/MODELE.md).
 Les décisions sont consignées dans [docs/DECISIONS.md](docs/DECISIONS.md). Les règles de développement figurent dans `AGENTS.md`.
 Le suivi des exigences de l'archive est dans [docs/CHALLENGE.md](docs/CHALLENGE.md).

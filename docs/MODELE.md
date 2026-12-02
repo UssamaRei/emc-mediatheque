@@ -2,9 +2,9 @@
 
 ## Périmètre et état
 
-Cette première étape décrit uniquement le catalogue : les deux sites, les œuvres, les éditions, les exemplaires et les contributeurs.
-Les six entités Doctrine et la migration du catalogue sont implémentées et vérifiées sur MySQL 8.4.
-Les adhérents, abonnements, prêts, réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
+Le modèle couvre le catalogue, les adhérents et leurs formules d'abonnement.
+Les huit entités Doctrine et les deux migrations sont implémentées et vérifiées sur MySQL 8.4.
+Les prêts, réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
 Le niveau 1 du challenge n'est donc pas encore atteint.
 
 ## Les trois niveaux d'un document
@@ -134,5 +134,66 @@ Ces comportements sont couverts par `tests/Unit/CatalogueTest.php`, `tests/Unit/
 | Unicité ISBN | Plusieurs exemplaires d'une édition, ou plusieurs éditions sans ISBN. | Deux fiches d'édition distinctes avec le même ISBN renseigné. |
 | Contributions | Plusieurs auteurs ou plusieurs rôles pour une personne. | Doublon exact du triplet édition, contributeur, rôle. |
 | Intégrité des relations | Relations vers des objets persistés ; suppression d'un objet non référencé. | Référence inexistante ou suppression d'un objet encore référencé. |
+
+## Adhérents et formules
+
+```mermaid
+erDiagram
+    SUBSCRIPTION_PLAN ||--o{ LIBRARY_MEMBER : covers
+
+    SUBSCRIPTION_PLAN {
+        int id PK
+        string code UK
+        string name
+        int max_loans
+        int loan_days
+    }
+    LIBRARY_MEMBER {
+        int id PK
+        string number UK
+        string name
+        int plan_id FK
+        date starts_on
+        date expires_on
+    }
+```
+
+Un adhérent appartient au réseau et dispose d'une formule courante ; il n'est pas limité à un site.
+Une formule peut être partagée par plusieurs adhérents ou ne pas encore être utilisée.
+
+| Classe / table | Champs hors identifiant | Contraintes |
+| --- | --- | --- |
+| `SubscriptionPlan` / `subscription_plan` | `code VARCHAR(20)`, `name VARCHAR(120)`, `max_loans SMALLINT`, `loan_days SMALLINT` | Champs obligatoires ; code unique ; limites entières de 1 à 32767. |
+| `Member` / `library_member` | `number VARCHAR(40)`, `name VARCHAR(160)`, `plan_id INT`, `starts_on DATE`, `expires_on DATE` | Champs obligatoires ; numéro unique ; formule existante ; fin égale ou postérieure au début. |
+
+Les textes suivent les mêmes règles Unicode que le catalogue ; les noms restent non uniques pour accepter les homonymes.
+Les formules sont des enregistrements configurables et non une enum : chacune définit son nombre maximal de prêts simultanés et sa durée en jours.
+Le plafond technique de 32767 correspond au stockage `SMALLINT` signé ; ce n'est pas une recommandation de quota métier.
+
+### Validité de l'adhésion
+
+- Les dates sont stockées via `DateTimeImmutable` et `DATE`, avec des années entre 1000 et 9999.
+- La période inclut le premier et le dernier jour ; une adhésion d'une seule journée est valide.
+- Les dates représentent des jours calendaires : l'heure est retirée sans convertir implicitement le fuseau.
+- `Member::isActiveOn` reçoit le jour à vérifier ; les futurs appelants fourniront le jour local du Maroc.
+- Un jour avant le début ou après la fin renvoie `false` ; les tests sont indépendants de l'horloge de la machine.
+- Les objets date fournis par l'appelant ne sont pas modifiés.
+
+Les paramètres de prêt sont stockés et relus ; leur application lors d'un emprunt sera implémentée avec les prêts.
+Les renouvellements d'adhésion, changements de formule et historique d'abonnement ne sont pas encore implémentés.
+
+### Intégrité et tests
+
+`tests/Unit/MembershipTest.php` couvre les textes, quotas, durées et périodes en succès et en échec.
+`tests/Integration/MembershipStorageTest.php` vérifie la persistance MySQL, la relation obligatoire et l'unicité des codes/numéros.
+
+| Règle | Cas accepté | Cas refusé |
+| --- | --- | --- |
+| Quotas et durée | Valeurs positives, dont les bornes 1 et 32767. | Zéro, valeurs négatives ou supérieures à 32767. |
+| Période | Début avant la fin ou même jour, dates compatibles MySQL. | Fin avant le début ou années hors de la plage retenue. |
+| Validité au jour donné | Premier jour, jours intermédiaires et dernier jour. | Jour avant la période ou après son expiration. |
+| Identifiants | Codes de formules et numéros d'adhérents distincts ; homonymes autorisés. | Code ou numéro déjà utilisé. |
+| Formule obligatoire | Référence vers une formule persistée. | Formule inexistante ou référence nulle en base. |
+| Suppression | Formule inutilisée ; adhérent sans prêts, sans supprimer sa formule. | Suppression d'une formule encore utilisée par un adhérent. |
 
 Les imports, prêts, réservations et changements d'état physique restent hors de cette étape.

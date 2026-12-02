@@ -58,3 +58,18 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Service Compose limité à MySQL 8.4 : rendre la base reproductible sans revendiquer un environnement applicatif complet de niveau 5.
 - Tests PHPUnit 11 : conserver la compatibilité PHP 8.2 sans installer les dépendances de tests navigateur inutiles à cette tâche.
 - Suivi `docs/CHALLENGE.md` relu à chaque étape : vérifier les livrables de l'archive, dont l'historique et les pushes sur `main`.
+
+## 2026-12-02 — Adhérents et formules d'abonnement
+
+- `SubscriptionPlan` en base plutôt qu'en enum : permettre de définir des formules avec leurs propres quota et durée.
+- Quota et durée entre 1 et 32767 : exiger des paramètres positifs compatibles avec les colonnes `SMALLINT` signées.
+- Numéro d'adhérent unique dans le réseau, nom non unique : distinguer les membres sans exclure les homonymes.
+- Table `library_member` : conserver un nom SQL explicite pour l'entité `Member` sans dépendre de la citation du mot `member`.
+- Une formule obligatoire par adhérent : préparer le choix des règles de prêt sans ajouter d'historique d'abonnement prématuré.
+- Adhésion commune aux deux sites : ne pas rattacher un adhérent à une seule médiathèque.
+- Début et fin inclusifs en jours calendaires : rendre la validité prévisible pendant toute la dernière journée.
+- Dates immuables et jour de contrôle explicite : éviter une dépendance à l'horloge ou une modification des objets de l'appelant.
+- Années limitées à 1000–9999 : respecter la [plage documentée des dates MySQL](https://dev.mysql.com/doc/refman/8.4/en/datetime.html).
+- `InvalidMembership` pour les invariants des deux entités : signaler les erreurs métier sans exception générique ni interception globale.
+- Clé étrangère sans cascade de suppression : protéger une formule utilisée et conserver les formules quand un adhérent est supprimé.
+- Paramètres de prêt stockés seulement à ce stade : l'emprunt, sa durée et le contrôle des prêts simultanés seront traités dans la tâche prêts.
