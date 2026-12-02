@@ -180,7 +180,7 @@ Le plafond technique de 32767 correspond au stockage `SMALLINT` signé ; ce n'es
 - Les objets date fournis par l'appelant ne sont pas modifiés.
 
 Les paramètres de prêt sont appliqués par le cas d'usage `BorrowCopy` et l'entité `Loan` décrits ci-dessous.
-Les renouvellements d'adhésion, changements de formule et historique d'abonnement ne sont pas encore implémentés.
+La formule et les dates courantes sont modifiables dans le back-office ; un historique structuré des renouvellements d'adhésion n'est pas implémenté.
 
 ### Intégrité et tests
 

@@ -94,6 +94,7 @@ Le démarrage de démonstration reste lié à 127.0.0.1 ; une mise en production
 ## Documents
 
 - [Modèle et diagrammes](docs/MODELE.md), [journal de décisions](docs/DECISIONS.md), [installation](INSTALL.md).
+- [Bilan des vérifications](docs/VERIFICATION.md).
 - [Note conceptuelle d'une page](output/pdf/note-conceptuelle.pdf).
 - [Rendu et brouillon d'email](docs/SUBMISSION.md).
 - Traces IA facultatives : output/ai/traces-ia.zip, conservées localement et exclues du dépôt public.
