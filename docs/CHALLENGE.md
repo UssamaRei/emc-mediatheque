@@ -13,6 +13,7 @@ Cette liste suit les livrables ; elle ne constitue pas une auto-attribution de p
 - [x] README : état réel, démarrage, fonctionnalités restantes.
 - [x] `.env.example` sans identifiants secrets ; valeurs locales ignorées par Git.
 - [x] Tests automatisés du catalogue, des adhésions et des prêts en succès et en échec, dont intégration MySQL et concurrence.
+- [x] Jeu de démonstration : 300 œuvres, 310 éditions, 620 exemplaires, 30 adhérents, prêts en cours et passés ; commande atomique testée et chargée en développement.
 - [ ] `docs/MODELE.md` : compléter le modèle avec les réservations, pénalités et transferts.
 - [ ] `docs/DECISIONS.md` : répondre aux trois questions encore ouvertes, puis suivre les décisions suivantes.
 
@@ -20,7 +21,7 @@ Cette liste suit les livrables ; elle ne constitue pas une auto-attribution de p
 
 | Niveau | Déjà vérifié | Reste à faire avant de le considérer atteint |
 | --- | --- | --- |
-| 1 — Modéliser | Entités et diagrammes du catalogue, des adhésions et des prêts, migrations MySQL, intégrité et tests. | Quelques centaines de documents de démonstration, adhérents et prêts en cours et passés ; back-office des objets principaux. |
+| 1 — Modéliser | Entités et diagrammes, migrations MySQL, intégrité, tests ; données de démonstration avec quelques centaines de documents, adhérents et prêts en cours/passés. | Back-office des objets principaux. |
 | 2 — Règles | Validation du catalogue ; adhésion active, limites et durées de prêt, retours, disponibilité, protection des emprunts concurrents. | File de réservation, prolongations conditionnelles, pénalités, gestion des pertes et dégradations, tests de chaque règle. |
 | 3 — Produit | Aucun écran applicatif. | Comptes adhérent/bibliothécaire/administrateur, catalogue avec recherche, espace adhérent, statistiques demandées. |
 | 4 — Open Library | ISBN-10/13 validés et normalisés localement. | Import ISBN avec titre, auteurs, éditeur et couverture, à l'unité et par lot ; gestion des données incomplètes ou divergentes. |

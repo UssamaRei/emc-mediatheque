@@ -87,3 +87,15 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Un service readonly par cas d'usage : isoler les transactions dans `BorrowCopy` et `ReturnCopy` sans classe Manager ni interface personnalisée.
 - Tests concurrents avec deux connexions et commits réels : vérifier le blocage puis le refus après commit, avec nettoyage ciblé des seules données de test.
 - Réservations et pénalités différées : compléter leurs règles dans les prochaines tâches sans les déclarer atteintes dans le bilan.
+
+## 2026-12-02 — Données de démonstration
+
+- Commande `app:demo` et cas d'usage `LoadDemo` : fournir l'équivalent des fixtures demandé par l'énoncé sans installer une dépendance de génération supplémentaire.
+- Chargement réservé à une base applicative vide, sans purge : préserver les enregistrements existants et refuser les doublons à la relance.
+- Transaction unique pour le jeu complet : ne pas laisser de catalogue partiel en cas d'échec du chargement.
+- Date de référence paramétrable, jour courant du Maroc par défaut : rendre les scénarios reproductibles tout en gardant des prêts actuels lors d'une installation ultérieure.
+- Référence limitée aux années 1001–9998 : garder les périodes à un an de part et d'autre dans les limites de dates MySQL.
+- 300 œuvres, 310 éditions et 620 exemplaires sur deux sites : couvrir l'échelle demandée et illustrer plusieurs éditions d'une même œuvre.
+- Personnes et publications synthétiques, ISBN absents : fournir des données partageables sans données personnelles ni fausse attribution d'un ISBN réel.
+- Membres actifs, expirés et futurs ; prêts retournés, actuels et en retard : préparer les parcours du back-office avec des situations vérifiables.
+- Création par les entités et contrôle des quotas dans les tests du jeu : garder des scénarios métier cohérents sans désactiver les contraintes de la base.

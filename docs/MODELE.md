@@ -239,3 +239,11 @@ Les erreurs métier sont des `InvalidLoan` ; les erreurs techniques de verrouill
 Dans les tests de concurrence, la seconde connexion atteint un délai de verrouillage court, puis une nouvelle tentative après le commit vérifie le refus métier ; les données de ces scénarios sont nettoyées par identifiant.
 
 Les réservations, prolongations, pénalités, imports et changements d'état physique restent à implémenter.
+
+## Jeu de démonstration
+
+`app:demo` charge une base applicative vide en une transaction : deux sites, trois formules, 30 adhérents fictifs, 300 œuvres, 310 éditions, 620 exemplaires, 60 contributeurs, 444 contributions et 20 prêts.
+Les dix œuvres à plusieurs éditions illustrent la distinction œuvre/édition/exemplaire ; les deux sites partagent le catalogue et les adhérents.
+La date de référence pilote les périodes d'adhésion et les scénarios de prêt : dix retours, six prêts non échus et quatre retards.
+`tests/Integration/DemoTest.php` vérifie les volumes, relations, états et quotas ainsi que le refus d'une base occupée et d'une date invalide.
+Les commandes et la composition du jeu sont détaillées dans le README ; aucune modification de schéma n'est nécessaire pour ce chargement.
