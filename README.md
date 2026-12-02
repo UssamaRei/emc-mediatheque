@@ -1,147 +1,99 @@
-# EMC — Réseau de médiathèques
+# EMC - Réseau de médiathèques
 
-Sujet 4 du PFE Challenge EMC : gérer le catalogue, les adhérents, les prêts et les réservations de deux médiathèques.
-
+Sujet 4 du PFE Challenge EMC. Symfony 7.4, PHP 8.2+, MySQL 8.4, Doctrine ORM et migrations.
 Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-mediatheque).
 
-## État actuel
+## Démarrer
 
-Le catalogue, les adhésions, les prêts et les réservations disposent de dix entités Doctrine et de quatre migrations MySQL.
-Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
-Les emprunts contrôlent la validité de l'adhésion, le quota, l'état physique et la disponibilité de l'exemplaire ; les retours libèrent l'exemplaire et conservent l'historique.
-Les échéances suivent la durée de la formule, plafonnée à l'expiration de l'adhésion ; les transactions protègent les emprunts concurrents.
-Un jeu de démonstration reproductible fournit 300 œuvres et 620 exemplaires, avec adhérents et prêts en cours/passés.
-**Niveau 1 implémenté et vérifié localement** : modèle, migrations, données de démonstration et back-office des objets principaux. Les niveaux suivants restent partiels.
-
-## Prérequis
-
-- PHP 8.2+ avec `pdo_mysql` et les extensions demandées par Composer.
-- Composer 2.
-- Docker avec Compose pour le service MySQL 8.4 fourni.
-- PowerShell 7 pour les commandes de configuration ci-dessous.
-
-## Installation
-
-Depuis la racine du dépôt, vérifier `php -v` : la version doit être au moins 8.2.
-Sur la machine du candidat, sélectionner PHP 8.2 dans le terminal courant uniquement :
+Avec Docker Desktop (conteneurs Linux) et PowerShell 7 :
 
 ```powershell
-$env:Path = "C:\xampp\php;$env:Path"
+pwsh -File ./start.ps1
 ```
 
-Sur une nouvelle copie, générer la configuration locale. Le script refuse de remplacer un fichier local existant.
-`.env.example` décrit les variables ; les secrets générés restent dans des fichiers ignorés par Git.
+Le script génère des secrets locaux, construit PHP/Apache et MySQL, applique les migrations, charge la démo et crée les comptes manquants.
+Adresse par défaut : http://127.0.0.1:8080. Comptes : `admin`, `librarian`, `member`.
+Le mot de passe généré est affiché par le script et conservé dans `.env.docker.local`, ignoré par Git.
+Les données et comptes existants sont préservés au redémarrage. Voir [INSTALL.md](INSTALL.md) pour les prérequis et le dépannage.
 
-```powershell
-if ((Test-Path .env.local) -or (Test-Path .env.test.local)) { throw 'Configuration locale déjà présente.' }
-$appSecret = php -r 'echo bin2hex(random_bytes(32));'
-$dbPassword = php -r 'echo bin2hex(random_bytes(16));'
-$settings = @(
-    "APP_SECRET=$appSecret"
-    'DB_PORT=3308'
-    "DB_PASSWORD=$dbPassword"
-    "DATABASE_URL=mysql://emc:${dbPassword}@127.0.0.1:3308/emc_mediatheque?serverVersion=8.4.0&charset=utf8mb4"
-)
-Set-Content .env.local -Value $settings -Encoding utf8NoBOM
-Copy-Item .env.local .env.test.local
-composer install
-docker compose --env-file .env.local up -d --wait database
-php bin/console doctrine:migrations:migrate --no-interaction
-php bin/console doctrine:migrations:migrate --env=test --no-interaction
-```
+## Fonctionnalités
 
-MySQL écoute uniquement sur `127.0.0.1:3308`. Si ce port est occupé, modifier `DB_PORT` et le port de `DATABASE_URL` dans les deux fichiers locaux avant le démarrage.
-Le service initialise `emc_mediatheque` et `emc_mediatheque_test` au premier démarrage sur un volume vide.
-L'environnement `test` ajoute automatiquement `_test` au nom de base : conserver `emc_mediatheque` dans les deux URL.
+- Catalogue public : recherche par titre, pagination, éditions, disponibilité par site et couvertures importées.
+- Catalogue interne : création, modification et suppression contrôlée des œuvres, éditions, exemplaires, contributions, contributeurs, sites, formules et adhérents.
+- Prêts : adhésion active, quota par formule, échéance plafonnée à la fin d'adhésion, retours et historique ; verrous et contraintes contre les doubles attributions.
+- Réservations : file FIFO par édition, une demande ouverte par membre, préférence pour une copie au site de retrait, réception intersites, annulation et expiration.
+- Retrait pendant trois jours calendaires, jour de disponibilité compris ; le délai commence à réception pour un transfert.
+- Prolongation : une fois, avant retard, sans réservation ouverte ; nouvelle échéance limitée à l'adhésion.
+- Pénalités de démonstration : 1 MAD par jour de retard, plafond de 50 MAD ; perte à 200 MAD et dégradation à 50 MAD en supplément. Les montants sont calculés en centimes, sans paiement réel.
+- Comptes : adhérent limité à ses propres prêts/réservations, bibliothécaire pour la gestion courante, administrateur pour suppressions et configuration des sites/formules.
+- Statistiques : rotation sur tout l'historique, documents les plus empruntés et documents jamais empruntés.
+- Open Library : import d'un ISBN ou d'un lot de 20, auteurs, éditeur, année et couverture ; aucune fiche locale existante n'est écrasée.
 
-## Données de démonstration
+Les formulaires de mutation utilisent POST et CSRF ; les erreurs métier attendues sont affichées sans masquer les autres erreurs techniques.
+Le personnel traite les retours, incidents et réceptions ; le membre réserve, consulte son historique et demande une prolongation depuis son espace.
 
-Après les migrations, charger une base applicative vide :
+## Démonstration
 
-```powershell
-php bin/console app:demo
-```
-
-La date de référence est le jour courant au Maroc. Pour reproduire exactement les scénarios du challenge :
+300 œuvres (200 livres, 60 BD, 40 DVD), 310 éditions, 620 exemplaires sur deux sites, 60 contributeurs, 444 crédits, trois formules et 30 adhérents fictifs.
+Les 20 prêts comprennent dix retours, six prêts non échus et quatre retards, relativement au jour de référence.
+Les noms et publications sont synthétiques ; aucun ISBN n'est inventé. Les réservations se créent depuis l'interface.
 
 ```powershell
 php bin/console app:demo --date=2026-12-02
 ```
 
-La commande vérifie que les dix tables applicatives sont vides, puis charge le jeu dans une seule transaction ; les réservations sont initialement vides.
-Une base occupée est refusée, y compris lors d'un second lancement : aucun enregistrement existant n'est purgé ni remplacé.
-La date doit être un jour valide au format `YYYY-MM-DD`, dans les années 1001 à 9998, afin de garder les périodes relatives compatibles avec MySQL.
+La commande locale exige une base applicative vide : elle ne purge ni ne remplace des données. Sans date, elle utilise le jour courant du Maroc.
+Le démarrage Docker utilise `app:bootstrap`, qui conserve un catalogue déjà présent.
 
-| Données | Nombre / scénarios |
-| --- | --- |
-| Sites | 2 médiathèques, Nord et Sud. |
-| Catalogue | 300 œuvres : 200 livres, 60 BD, 40 DVD ; 310 éditions et 620 exemplaires répartis sur les deux sites. |
-| Contributions | 60 contributeurs fictifs et 444 crédits : auteurs, traducteurs, illustrateurs et réalisateurs. |
-| Formules | Standard : 3 prêts / 21 jours ; Passion lecture : 5 / 28 ; Étudiant : 2 / 14. |
-| Adhérents | 30 fictifs : 24 actifs, 4 expirés et 2 dont l'adhésion débute plus tard. |
-| Prêts | 20 : 10 retournés, 6 en cours avant échéance, 4 en retard, au jour de référence. |
+## Développement local
 
-Les noms et publications sont synthétiques et signalés « Démo » ; aucun ISBN n'est inventé pour les publications fictives.
-Certains exemplaires sont perdus ou endommagés ; les prêts de démonstration utilisent uniquement des exemplaires en bon état.
-Les données locales de développement ont été chargées avec la référence du 2 décembre 2026 ; elles restent distinctes de la base de test.
-
-## Serveur de développement
-
-Pour démarrer le serveur PHP de développement :
+Utiliser PHP 8.2 avec pdo_mysql, Composer 2 et PowerShell 7. Sur la machine du candidat :
 
 ```powershell
+$env:Path = "C:\xampp\php;$env:Path"
+```
+
+Les fichiers `.env.local` et `.env.test.local` doivent fournir APP_SECRET et DATABASE_URL ; `.env.example` décrit les variables sans secret.
+Pour le MySQL local uniquement : `docker compose --env-file .env.local up -d --wait database`.
+Le service local écoute sur 3308 et initialise emc_mediatheque et emc_mediatheque_test.
+Le suffixe `_test` est ajouté automatiquement : conserver emc_mediatheque dans les URL des deux fichiers locaux.
+
+```powershell
+composer install
+php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+php bin/phpunit
 php -S 127.0.0.1:8000 -t public
 ```
 
-Ouvrir http://127.0.0.1:8000 pour accéder au back-office. Les comptes et rôles restent à réaliser au niveau 3 ; le serveur de développement est lié à 127.0.0.1.
-Arrêter PHP avec Ctrl+C ; arrêter MySQL sans supprimer les données avec `docker compose --env-file .env.local stop database`.
+Pour créer les comptes locaux, définir DEMO_PASSWORD dans le processus puis lancer `php bin/console app:accounts`. Un mot de passe d'au moins douze caractères est requis.
 
 ## Vérification
+
+Dernière suite complète : **247 tests, 584 assertions**. Les tests couvrent les invariants, MySQL, deux connexions concurrentes, les formulaires, permissions et imports avec API simulée.
+L'API Books Open Library a également été appelée en lecture seule ; ses données restent à vérifier par le personnel.
+La livraison Docker est vérifiée dans des conteneurs isolés avec un volume de base neuf, sans vendor local.
 
 ```powershell
 composer validate --strict
 composer check-platform-reqs
 php bin/console lint:container
-php bin/console lint:yaml config
+php bin/console lint:twig templates
 php bin/console doctrine:schema:validate
 php bin/phpunit
 ```
 
-Résultat vérifié : **227 tests, 522 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts et les parcours navigateur.
-Le rollback puis la réapplication de chaque migration ont également été vérifiés sur la base de test.
-La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
-Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; ils annulent leurs transactions ou suppriment leurs seules données de test après les scénarios nécessitant des commits réels.
+## Périmètre et limites
 
-## Travail restant
+Les livrables des cinq niveaux sont implémentés ; l'évaluation finale appartient au jury. Le suivi détaillé figure dans [docs/CHALLENGE.md](docs/CHALLENGE.md).
+L'expiration des réservations est traitée aux opérations et via « Actualiser la file », sans tâche planifiée.
+Pas de paiement, notification email, journal général des transferts hors réservation ou inscription publique.
+Les métadonnées Open Library sont des suggestions à relire ; les imports ne fusionnent pas des œuvres sur leur seul titre.
+Le démarrage de démonstration reste lié à 127.0.0.1 ; une mise en production publique exige une configuration d'exploitation adaptée.
 
-- Niveau 1 : livrables en place ; maintenir les vérifications lors des évolutions.
-- Niveau 2 : prolongations, pénalités de retard, gestion des pertes et dégradations, avec tests.
-- Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
-- Niveau 4 : import ISBN avec Open Library.
-- Niveau 5 : lancement Docker de l'application complète, guide INSTALL.md et vérification sur machine propre.
-- Rendu : note conceptuelle PDF d'une page et traces IA facultatives ; maintenir les pushes sur `main` jusqu'à l'échéance.
+## Documents
 
-Le modèle du catalogue et des adhésions, avec les diagrammes, est dans [docs/MODELE.md](docs/MODELE.md).
-Les décisions sont consignées dans [docs/DECISIONS.md](docs/DECISIONS.md). Les règles de développement figurent dans `AGENTS.md`.
-Le suivi des exigences de l'archive est dans [docs/CHALLENGE.md](docs/CHALLENGE.md).
-
-## Back-office
-
-Les listes paginées proposent création, modification et suppression pour les sites, œuvres, éditions, exemplaires, contributeurs, contributions, formules et adhérents.
-Les prêts proposent un choix de membre/exemplaire et un bouton de retour ; la date est le jour courant du Maroc et l'historique est conservé.
-Toutes les mutations utilisent POST et CSRF. Les règles métier, doublons et références bloquant une suppression donnent un message de refus ; revenir au formulaire avec le navigateur pour corriger les champs.
-Les prêts ne disposent pas de modification ni de suppression générique : les opérations passent par les services transactionnels.
-Les tests navigateur couvrent les huit parcours CRUD, les pages et formulaires, les refus de validation/CSRF, les références et le parcours emprunt/retour.
-
-## Réservations
-
-Ouvrir http://127.0.0.1:8000/reservations depuis le menu. Choisir un adhérent actif, une édition et le site de retrait.
-La file suit les identifiants de création : un membre ne peut avoir qu'une demande ouverte par édition.
-Une copie libre est attribuée immédiatement ; sinon le retour d'un prêt attribue la copie à la première demande éligible.
-Dans chaque tour de file, une copie présente sur le site de retrait est préférée ; sinon la demande passe en transfert.
-Le bouton « Confirmer l'arrivée sur site » confirme la réception physique et met à jour le site de l'exemplaire.
-Le délai de retrait comprend trois jours calendaires, jour de disponibilité compris ; il commence à réception pour un transfert.
-Le retrait s'enregistre dans Prêts et retours : seul le membre bénéficiaire peut emprunter une copie retenue.
-L'annulation et l'expiration libèrent la copie pour la suite de la file ; une adhésion devenue inactive est retirée de la file.
-Les délais sont traités aux opérations d'emprunt, retour, réservation et réception, ou par le bouton « Actualiser la file » ; aucun traitement planifié n'est configuré.
-Les demandes terminées restent visibles dans l'historique. Les prolongations et pénalités restent à implémenter.
+- [Modèle et diagrammes](docs/MODELE.md), [journal de décisions](docs/DECISIONS.md), [installation](INSTALL.md).
+- [Note conceptuelle d'une page](output/pdf/note-conceptuelle.pdf).
+- [Rendu et brouillon d'email](docs/SUBMISSION.md).
+- Traces IA facultatives : output/ai/traces-ia.zip, conservées localement et exclues du dépôt public.

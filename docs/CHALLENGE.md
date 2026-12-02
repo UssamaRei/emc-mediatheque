@@ -15,7 +15,7 @@ Cette liste suit les livrables ; elle ne constitue pas une auto-attribution de p
 - [x] Tests automatisés du catalogue, des adhésions et des prêts en succès et en échec, dont intégration MySQL et concurrence.
 - [x] Jeu de démonstration : 300 œuvres, 310 éditions, 620 exemplaires, 30 adhérents, prêts en cours et passés ; commande atomique testée et chargée en développement.
 - [ ] `docs/MODELE.md` : compléter le modèle avec les pénalités et prolongations.
-- [ ] `docs/DECISIONS.md` : répondre à la question Open Library encore ouverte, puis suivre les décisions suivantes.
+- [x] Questions de conception répondues dans docs/DECISIONS.md, y compris les données Open Library.
 
 ## Niveaux cumulatifs
 
@@ -32,8 +32,19 @@ Cette liste suit les livrables ; elle ne constitue pas une auto-attribution de p
 ## Rendu avant le 2 décembre 2026 à 22h00, heure du Maroc
 
 - [ ] Dernier travail vérifié poussé sur `main` avant l'échéance.
-- [ ] Note conceptuelle PDF d'une page : sujet, compréhension/découpage, architecture, ordre de développement, usage de l'IA, suite avec une semaine de plus.
+- [x] Note conceptuelle PDF d'une page : sujet, compréhension/découpage, architecture, ordre de développement, usage de l'IA, suite avec une semaine de plus.
 - [ ] Email à `pfe@educationmedia.ma` avec lien du dépôt, sujet et PDF ; envoi à effectuer explicitement par le candidat ou sur sa demande.
 - [ ] Bonus facultatif : ZIP des traces IA, avec LISEZMOI.md, outils utilisés et trois enseignements ; retirer secrets et données personnelles avant partage.
 
 Le bilan sera actualisé après chaque tâche vérifiée et poussée.
+
+## Bilan de livraison
+
+- Niveau 2 : prolongations sans réservation, frais de retard, perte/dégradation et tests ajoutés.
+- Niveau 3 : comptes et rôles, recherche publique, espace adhérent limité à ses objets et statistiques ajoutés.
+- Niveau 4 : import Open Library par ISBN et lot, auteurs/éditeur/couverture, conservation des fiches existantes et tests de panne/métadonnées ajoutés.
+- Niveau 5 : Docker PHP/Apache/MySQL, secrets générés, migrations/démo automatiques et INSTALL.md ; démarrage vérifié sur volumes isolés neufs.
+- Suite complète : 247 tests, 584 assertions.
+- Note conceptuelle : output/pdf/note-conceptuelle.pdf, une page contrôlée visuellement.
+- Traces IA : output/ai/traces-ia.zip, expurgées et conservées localement.
+- L'email de rendu reste à envoyer explicitement par le candidat ; brouillon dans docs/SUBMISSION.md.

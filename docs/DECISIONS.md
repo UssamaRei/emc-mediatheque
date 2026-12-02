@@ -34,7 +34,7 @@
 | Comment représenter les auteurs multiples, traducteurs et illustrateurs ? | Une contribution par personne, édition et rôle ; plusieurs contributions par édition sont autorisées. |
 | Réservation d'un document présent seulement sur l'autre site ? | Oui, avec choix du site de retrait ; le personnel confirme le transfert à réception avant le retrait. |
 | Durée de mise de côté après retour ? | Trois jours calendaires, jour de disponibilité sur le site de retrait inclus ; en transfert, ce délai commence à réception. |
-| Données Open Library incomplètes ou divergentes ? | À trancher dans la tâche import ISBN ; l'absence d'ISBN, d'éditeur ou d'année est déjà prévue dans le catalogue. |
+| Données Open Library incomplètes ou divergentes ? | Préserver les fiches locales, exiger un titre pour créer, laisser les champs absents vides et signaler une vérification humaine. |
 
 Cette étape est documentaire : les règles du catalogue ne sont pas encore implémentées ni testées.
 
@@ -145,3 +145,15 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Comptes de démonstration créés via DEMO_PASSWORD local : préserver les identifiants existants sans publier un secret fixe.
 - Catalogue public paginé et recherche par titre paramétrée : permettre la consultation sans exposer les données des emprunteurs.
 - Rotation calculée sur tout l'historique : afficher une définition stable et explicite plutôt qu'un indicateur sans période.
+
+## 2026-12-02 — Import et livraison
+
+- Endpoint Books Open Library avec bibkeys groupés : importer jusqu'à vingt ISBN dans une requête, selon https://openlibrary.org/dev/docs/api/books.
+- Fiches existantes conservées : ne pas écraser une correction locale avec des métadonnées externes divergentes.
+- Titre indispensable, autres métadonnées facultatives : signaler une fiche inutilisable sans inventer de valeur ; les auteurs, éditeurs et années absents restent absents.
+- Couvertures limitées à HTTPS sur covers.openlibrary.org : ne pas accepter un lien arbitraire issu de la réponse externe.
+- Import sans fusion sur titre seul : laisser la réconciliation d'éditions au personnel pour éviter les faux rapprochements.
+- Application PHP/Apache et MySQL livrés avec volumes persistants : rendre le démarrage reproductible sans dépendances PHP locales.
+- Secrets générés au premier lancement et conservés hors Git : permettre la démonstration sans mot de passe public fixe.
+- Note conceptuelle limitée à une page et contrôlée visuellement : respecter le livrable de synthèse.
+- Traces IA expurgées et gardées locales : préparer le bonus sans publier la conversation dans le dépôt public.

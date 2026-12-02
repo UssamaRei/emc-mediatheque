@@ -283,3 +283,9 @@ L'emprunt d'une copie retenue exige le bénéficiaire, la copie exacte, un état
 Les services transactionnels verrouillent l'édition avant allocation et recharge des demandes. Les lectures de disponibilité sont verrouillées pour ne pas dépendre d'un instantané périmé.
 Les tests unitaires couvrent les transitions refusées et autorisées ; les tests MySQL couvrent le retour FIFO, les délais, les doublons, l'annulation, l'inéligibilité et les deux sites. Le parcours navigateur couvre création, réception et annulation.
 Le transfert est représenté par la demande et le site courant de la copie ; il n'existe pas encore de journal général des mouvements hors réservation.
+
+## Compléments de livraison
+
+Loan stocke renewals (une prolongation maximale) et replacement_cents. La pénalité de retard est calculée en centimes jusqu'au retour, à 100 centimes par jour après échéance, plafonnée à 5000 ; perte et dégradation ajoutent respectivement 20000 et 5000 centimes. Le cas d'usage verrouille l'édition et refuse une prolongation en présence de toute réservation ouverte.
+Account relie éventuellement un adhérent à un identifiant unique, un mot de passe haché et un rôle enum. Le rôle adhérent impose un lien métier ; bibliothécaire et administrateur ne l'exigent pas. Les permissions de routes et les contrôles de propriété protègent les opérations membres.
+Edition porte une cover_url facultative, limitée aux couvertures HTTPS Open Library. L'import crée les relations auteur/contribution sans remplacer un ISBN déjà présent.

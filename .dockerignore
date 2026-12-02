@@ -1,0 +1,10 @@
+.git
+vendor
+var
+.env.local
+.env.*.local
+.phpunit.cache
+output
+tmp
+tests
+node_modules

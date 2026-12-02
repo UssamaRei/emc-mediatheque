@@ -1,0 +1,41 @@
+name: emc-mediatheque-delivery
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: emc_mediatheque
+      MYSQL_USER: emc
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run start.ps1 first}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    volumes:
+      - delivery_database:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1 -u emc emc_mediatheque -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  web:
+    build: .
+    ports:
+      - '127.0.0.1:${APP_PORT:-8080}:80'
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET:?Run start.ps1 first}
+      DATABASE_URL: 'mysql://emc:${DB_PASSWORD}@database:3306/emc_mediatheque?serverVersion=8.4.0&charset=utf8mb4'
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run start.ps1 first}
+    depends_on:
+      database: { condition: service_healthy }
+    volumes:
+      - delivery_var:/var/www/html/var
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1/catalogue']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+volumes:
+  delivery_database:
+  delivery_var:

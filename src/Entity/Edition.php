@@ -21,6 +21,18 @@ class Edition
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $publisher;
 
+    #[ORM\Column(length: 512, nullable: true)]
+    private ?string $coverUrl = null;
+
+    public function setCover(?string $url): void
+    {
+        if ($url !== null && (strlen($url)>512 || parse_url($url, PHP_URL_SCHEME)!=='https' || parse_url($url, PHP_URL_HOST)!=='covers.openlibrary.org')) {
+            throw new InvalidCatalogue('Cover must be a secure Open Library cover URL.');
+        }
+        $this->coverUrl = $url;
+    }
+    public function getCoverUrl(): ?string { return $this->coverUrl; }
+
     public function __construct(
         #[ORM\ManyToOne, ORM\JoinColumn(nullable: false)] private Work $work,
         ?string $isbn = null,
