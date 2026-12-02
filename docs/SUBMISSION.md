@@ -11,7 +11,7 @@
 
 Destinataire : pfe@educationmedia.ma
 
-Objet : PFE Challenge EMC - Sujet 4 - Médiathèques
+Objet : PFE Challenge EMC - Sujet 4 - SINA Oussama
 
 Bonjour,
 
@@ -21,7 +21,8 @@ https://github.com/UssamaRei/emc-mediatheque
 La procédure de démarrage et les comptes de démonstration figurent dans INSTALL.md.
 Je joins la note conceptuelle d'une page et l'archive de mes traces d'usage IA.
 
-Cordialement
+Cordialement,
+SINA Oussama
 
 Pièces jointes : note-conceptuelle.pdf ; traces-ia.zip.
 

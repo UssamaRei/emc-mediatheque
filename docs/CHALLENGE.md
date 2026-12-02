@@ -33,6 +33,7 @@ Source : README, démarche et sujet 4 de l'archive fournie, relus pendant le dé
 - [ ] Email à pfe@educationmedia.ma : envoi explicite par le candidat, non effectué automatiquement.
 
 L'échéance indiquée par l'archive est le 2 décembre 2026 à 22h00, heure du Maroc. Les dates et commits réels restent consultables dans Git ; aucune réécriture n'est pratiquée.
+Les derniers correctifs et documents ont été commités après cette échéance ; ils ne doivent pas être présentés comme livrés avant la date limite. L'énoncé retient le dernier commit poussé avant l'échéance.
 
 ## Limites assumées
 

@@ -171,3 +171,5 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Source LaTeX versionnée et compilation XeLaTeX : rendre la note éditable et reproductible dans le format demandé par le candidat.
 - Deux passes et contrôle d'une page : stabiliser les métadonnées de liens et respecter la contrainte de synthèse.
 - Police Arial disponible localement, repli Latin Modern Sans : préserver la présentation tout en permettant la compilation sur un autre poste.
+- Nom du candidat ajouté à sa demande dans la note et le brouillon d'email ; nom retiré des traces de conversation exportées pour limiter les données personnelles du bonus.
+- Échéance et mises à jour tardives distinguées explicitement : ne pas présenter les derniers documents comme poussés avant la clôture.

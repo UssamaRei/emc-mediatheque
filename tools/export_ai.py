@@ -24,6 +24,7 @@ for line in session.read_text(encoding="utf-8").splitlines():
     if started:
         messages.append(("Utilisateur" if kind == "user" else "Assistant", text))
 conversation = "\n\n".join("## " + who + "\n\n" + text for who, text in messages)
+conversation = re.sub(r"SINA\s+Oussama", "[nom retiré]", conversation, flags=re.I)
 conversation = re.sub(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", "[email retiré]", conversation, flags=re.I)
 conversation = re.sub(r"C:[\\/]+Users[\\/]+[^\\/\s]+", "[profil local]", conversation, flags=re.I)
 for env in root.glob(".env*.local"):
