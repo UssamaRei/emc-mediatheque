@@ -9,6 +9,7 @@
 - Explain each non-trivial choice in one line in docs/DECISIONS.md.
 - Every business rule needs success and failure tests in the same task.
 - Use Conventional Commits: feat:, test:, fix:, docs:.
+- Push each verified task commit to `origin/main` before pausing; the public challenge repository is `https://github.com/UssamaRei/emc-mediatheque`.
 - Preserve commits; never squash, rebase or force-push challenge history.
 - Never commit secrets or personal data.
 

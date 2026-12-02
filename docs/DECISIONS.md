@@ -37,3 +37,9 @@
 | Données Open Library incomplètes ou divergentes ? | À trancher dans la tâche import ISBN ; l'absence d'ISBN, d'éditeur ou d'année est déjà prévue dans le catalogue. |
 
 Cette étape est documentaire : les règles du catalogue ne sont pas encore implémentées ni testées.
+
+## 2026-12-02 — Publication GitHub
+
+- Dépôt public `UssamaRei/emc-mediatheque` : respecter le rendu demandé sur le compte choisi par le candidat.
+- Deux commits locaux initiaux poussés tels quels : conserver l'historique réel sans réécriture ni ajout de commits artificiels.
+- Chaque tâche vérifiée sera commitée puis poussée avant la pause : garder le dépôt public à jour pendant le développement.

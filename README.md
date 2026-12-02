@@ -2,6 +2,8 @@
 
 Sujet 4 du PFE Challenge EMC : gérer le catalogue, les adhérents, les prêts et les réservations de deux médiathèques.
 
+Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-mediatheque).
+
 ## État actuel
 
 Le socle Symfony 7.4 est installé et le modèle du catalogue est décrit dans [docs/MODELE.md](docs/MODELE.md). Aucun niveau métier n'est encore atteint.
