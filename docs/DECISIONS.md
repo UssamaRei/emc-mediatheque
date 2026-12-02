@@ -43,3 +43,18 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Dépôt public `UssamaRei/emc-mediatheque` : respecter le rendu demandé sur le compte choisi par le candidat.
 - Deux commits locaux initiaux poussés tels quels : conserver l'historique réel sans réécriture ni ajout de commits artificiels.
 - Chaque tâche vérifiée sera commitée puis poussée avant la pause : garder le dépôt public à jour pendant le développement.
+
+## 2026-12-02 — Implémentation du catalogue
+
+- Entités Doctrine avec relations unidirectionnelles : représenter les liens nécessaires sans collections inverses ni synchronisation supplémentaire.
+- Validation dans les constructeurs avec `InvalidCatalogue` : empêcher la création d'un objet métier invalide, même sans formulaire.
+- `Isbn` est une valeur readonly : centraliser le format, la clé de contrôle et la conversion ISBN-10 vers ISBN-13 sans classe utilitaire.
+- [Algorithmes ISBN](https://www.isbn-international.org/sites/default/files/ISBN%20Manual%202012%20-corr.pdf) : vérifier le format et la clé de contrôle, sans prétendre vérifier l'attribution officielle à un éditeur.
+- Espaces Unicode retirés aux extrémités et longueurs en points de code : accepter les noms français/arabes tout en respectant les limites MySQL, y compris pour les emojis composés.
+- Colonne `physical_condition` : éviter le mot réservé SQL `condition` et distinguer l'état physique de la disponibilité future.
+- Unicité garantie par MySQL : rester correct sous accès concurrents, même sans vérification préalable dans un formulaire.
+- Base `_test` distincte et transactions annulées après chaque test : tester les contraintes réelles sans modifier la base de développement.
+- Migration non transactionnelle : MySQL valide implicitement les instructions DDL ; ne pas simuler une atomicité inexistante.
+- Service Compose limité à MySQL 8.4 : rendre la base reproductible sans revendiquer un environnement applicatif complet de niveau 5.
+- Tests PHPUnit 11 : conserver la compatibilité PHP 8.2 sans installer les dépendances de tests navigateur inutiles à cette tâche.
+- Suivi `docs/CHALLENGE.md` relu à chaque étape : vérifier les livrables de l'archive, dont l'historique et les pushes sur `main`.

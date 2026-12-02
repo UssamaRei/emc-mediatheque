@@ -6,61 +6,85 @@ Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-me
 
 ## État actuel
 
-Le socle Symfony 7.4 est installé et le modèle du catalogue est décrit dans [docs/MODELE.md](docs/MODELE.md). Aucun niveau métier n'est encore atteint.
-La base MySQL, les entités, les migrations, les tests métier et les écrans seront ajoutés par petites étapes.
+Le catalogue dispose de six entités Doctrine, d'une migration MySQL et de 85 tests automatisés.
+Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
+**Aucun niveau complet n'est encore atteint** : les adhérents, prêts, données de démonstration et écrans restent à réaliser.
 
 ## Prérequis
 
-- PHP 8.2+ avec les extensions demandées par Composer.
+- PHP 8.2+ avec `pdo_mysql` et les extensions demandées par Composer.
 - Composer 2.
-- MySQL 8 pour les prochaines étapes ; aucune connexion n'est nécessaire pour ce socle.
+- Docker avec Compose pour le service MySQL 8.4 fourni.
+- PowerShell 7 pour les commandes de configuration ci-dessous.
 
 ## Installation
 
+Depuis la racine du dépôt, vérifier `php -v` : la version doit être au moins 8.2.
+Sur la machine du candidat, sélectionner PHP 8.2 dans le terminal courant uniquement :
+
 ```powershell
-composer install
-Copy-Item .env.example .env.dev.local
-php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+$env:Path = "C:\xampp\php;$env:Path"
 ```
 
-Copier la valeur générée dans `APP_SECRET` de `.env.dev.local`.
-Ce fichier local est ignoré par Git.
+Sur une nouvelle copie, générer la configuration locale. Le script refuse de remplacer un fichier local existant.
+`.env.example` décrit les variables ; les secrets générés restent dans des fichiers ignorés par Git.
 
 ```powershell
-php bin/console about
+if ((Test-Path .env.local) -or (Test-Path .env.test.local)) { throw 'Configuration locale déjà présente.' }
+$appSecret = php -r 'echo bin2hex(random_bytes(32));'
+$dbPassword = php -r 'echo bin2hex(random_bytes(16));'
+$settings = @(
+    "APP_SECRET=$appSecret"
+    'DB_PORT=3308'
+    "DB_PASSWORD=$dbPassword"
+    "DATABASE_URL=mysql://emc:${dbPassword}@127.0.0.1:3308/emc_mediatheque?serverVersion=8.4.0&charset=utf8mb4"
+)
+Set-Content .env.local -Value $settings -Encoding utf8NoBOM
+Copy-Item .env.local .env.test.local
+composer install
+docker compose --env-file .env.local up -d --wait database
+php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+```
+
+MySQL écoute uniquement sur `127.0.0.1:3308`. Si ce port est occupé, modifier `DB_PORT` et le port de `DATABASE_URL` dans les deux fichiers locaux avant le démarrage.
+Le service initialise `emc_mediatheque` et `emc_mediatheque_test` au premier démarrage sur un volume vide.
+L'environnement `test` ajoute automatiquement `_test` au nom de base : conserver `emc_mediatheque` dans les deux URL.
+
+Pour démarrer le serveur PHP de développement :
+
+```powershell
 php -S 127.0.0.1:8000 -t public
 ```
 
-Le serveur de développement écoute sur http://127.0.0.1:8000 ; il n'y a pas encore de page applicative.
-Arrêter le serveur avec Ctrl+C.
+Il n'y a pas encore de page applicative ; le catalogue est vérifié par les tests et les commandes Doctrine.
+Arrêter PHP avec Ctrl+C ; arrêter MySQL sans supprimer les données avec `docker compose --env-file .env.local stop database`.
 
-Sur cette machine, la commande `php` pointe vers PHP 8.0 : utiliser `C:\xampp\php\php.exe` (PHP 8.2) et lancer Composer avec :
-
-```powershell
-& C:\xampp\php\php.exe C:\ProgramData\ComposerSetup\bin\composer.phar install
-& C:\xampp\php\php.exe bin/console about
-& C:\xampp\php\php.exe -S 127.0.0.1:8000 -t public
-```
-
-## Vérification du socle
+## Vérification
 
 ```powershell
 composer validate --strict
 composer check-platform-reqs
 php bin/console lint:container
 php bin/console lint:yaml config
+php bin/console doctrine:schema:validate
+php bin/phpunit
 ```
 
-Aucune règle métier n'est encore écrite : les tests succès/échec seront ajoutés avec chaque règle.
+Résultat vérifié : **85 tests, 157 assertions**, sur PHP 8.2 et MySQL 8.4.
+Le rollback puis la réapplication de la migration ont également été vérifiés sur la base de test.
+La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
+Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` et annulent leurs transactions après chaque test.
 
 ## Travail restant
 
-- Niveau 1 : modèle documenté, MySQL, migrations, données de démonstration et gestion des objets principaux.
+- Niveau 1 : adhérents, abonnements, prêts, données de démonstration et back-office ; compléter le modèle et les migrations correspondants.
 - Niveau 2 : prêts selon abonnement, file de réservations, prolongations, retards, pertes et dégradations, avec tests.
 - Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
 - Niveau 4 : import ISBN avec Open Library.
-- Niveau 5 : lancement Docker et guide INSTALL.md.
-- Rendu : dépôt GitHub public, note conceptuelle PDF d'une page et traces IA facultatives.
+- Niveau 5 : lancement Docker de l'application complète, guide INSTALL.md et vérification sur machine propre.
+- Rendu : note conceptuelle PDF d'une page et traces IA facultatives ; maintenir les pushes sur `main` jusqu'à l'échéance.
 
 Le modèle du catalogue et son diagramme sont dans [docs/MODELE.md](docs/MODELE.md).
 Les décisions sont consignées dans [docs/DECISIONS.md](docs/DECISIONS.md). Les règles de développement figurent dans `AGENTS.md`.
+Le suivi des exigences de l'archive est dans [docs/CHALLENGE.md](docs/CHALLENGE.md).

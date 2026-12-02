@@ -3,7 +3,7 @@
 ## Périmètre et état
 
 Cette première étape décrit uniquement le catalogue : les deux sites, les œuvres, les éditions, les exemplaires et les contributeurs.
-C'est une conception à implémenter : aucune entité Doctrine, table ou migration n'existe encore.
+Les six entités Doctrine et la migration du catalogue sont implémentées et vérifiées sur MySQL 8.4.
 Les adhérents, abonnements, prêts, réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
 Le niveau 1 du challenge n'est donc pas encore atteint.
 
@@ -46,7 +46,7 @@ erDiagram
         int edition_id FK
         int library_id FK
         string inventory_code UK
-        string condition
+        string physical_condition
     }
     CONTRIBUTOR {
         int id PK
@@ -64,30 +64,31 @@ Chaque édition dépend d'une seule œuvre ; chaque exemplaire dépend d'une seu
 Une œuvre peut être cataloguée avant de recevoir une édition, et une édition avant de recevoir un exemplaire.
 Une contribution relie exactement une personne, une édition et un rôle ; une édition peut avoir plusieurs contributeurs.
 
-## Tables prévues
+## Tables implémentées
 
 Les noms de classes et de colonnes restent en anglais ; les libellés de l'interface seront en français.
 Tous les identifiants sont des `INT` générés par MySQL ; les clés étrangères ont le même type.
 Les chaînes utilisent `utf8mb4` pour conserver les titres et noms, notamment en français et en arabe.
 
-| Classe / table | Champs hors identifiant | Contraintes prévues |
+| Classe / table | Champs hors identifiant | Contraintes |
 | --- | --- | --- |
 | `Library` / `library` | `code VARCHAR(20)`, `name VARCHAR(120)` | Champs obligatoires ; code unique dans le réseau. |
 | `Work` / `work` | `title VARCHAR(255)`, `kind VARCHAR(10)` | Champs obligatoires ; titre non unique. |
 | `Edition` / `edition` | `work_id INT`, `isbn VARCHAR(13) NULL`, `publisher VARCHAR(255) NULL`, `year SMALLINT NULL` | Œuvre obligatoire ; ISBN renseigné unique dans le catalogue. |
-| `Copy` / `copy` | `edition_id INT`, `library_id INT`, `inventory_code VARCHAR(40)`, `condition VARCHAR(10)` | Tous obligatoires ; code d'inventaire unique dans tout le réseau. |
+| `Copy` / `copy` | `edition_id INT`, `library_id INT`, `inventory_code VARCHAR(40)`, `physical_condition VARCHAR(10)` | Tous obligatoires ; code d'inventaire unique dans tout le réseau. |
 | `Contributor` / `contributor` | `name VARCHAR(160)` | Nom obligatoire, non unique : des homonymes sont possibles. |
 | `Contribution` / `contribution` | `edition_id INT`, `contributor_id INT`, `role VARCHAR(15)` | Tous obligatoires ; unicité du triplet édition, contributeur, rôle. |
 
 Un champ texte obligatoire devra contenir au moins un caractère après suppression des espaces de début et de fin.
 Un champ texte facultatif vide sera représenté par `NULL`.
-Les validations et contraintes ci-dessus seront accompagnées de tests lors de leur implémentation, pas considérées comme déjà acquises.
+Les validations sont testées dans les entités ; les contraintes d'unicité et les clés étrangères sont testées sur MySQL 8.4.
+La longueur est mesurée en points de code Unicode, comme les colonnes MySQL, pour ne pas accepter un emoji composé qui dépasserait la capacité du champ.
 
 ## Valeurs finies
 
-Ces valeurs seront des enums PHP adossées à des chaînes, stockées en `VARCHAR` par Doctrine.
+Ces valeurs sont des enums PHP adossées à des chaînes, stockées en `VARCHAR` par Doctrine.
 
-| Enum prévue | Valeurs stockées | Sens |
+| Enum | Valeurs stockées | Sens |
 | --- | --- | --- |
 | `MediaKind` | `book`, `comic`, `dvd` | Livre, bande dessinée ou DVD. |
 | `CopyCondition` | `good`, `damaged`, `lost` | État physique ou perte de l'exemplaire. |
@@ -119,11 +120,11 @@ Les auteurs d'une œuvre se retrouvent à travers les contributions de ses édit
 - Les suppressions d'objets encore référencés seront refusées par la base, sans suppression en cascade des exemplaires.
 - Aucune table générique de métadonnées, hiérarchie d'héritage ou classe de base métier n'est nécessaire.
 
-## Vérification lors de l'implémentation
+## Vérification
 
-Chaque ligne correspond à un comportement à vérifier en succès et en échec ; cette liste décrit les futurs tests, elle ne remplace pas leur exécution.
+Ces comportements sont couverts par `tests/Unit/CatalogueTest.php`, `tests/Unit/IsbnTest.php` et `tests/Integration/CatalogueStorageTest.php`.
 
-| Règle prévue | Cas accepté | Cas refusé |
+| Règle | Cas accepté | Cas refusé |
 | --- | --- | --- |
 | Texte requis | Nom ou titre non vide, espaces extérieurs retirés. | Texte vide, composé d'espaces ou dépassant la longueur du champ. |
 | Valeurs finies | Type, état ou rôle appartenant à son enum. | Valeur inconnue à l'entrée de l'application. |
@@ -134,4 +135,4 @@ Chaque ligne correspond à un comportement à vérifier en succès et en échec 
 | Contributions | Plusieurs auteurs ou plusieurs rôles pour une personne. | Doublon exact du triplet édition, contributeur, rôle. |
 | Intégrité des relations | Relations vers des objets persistés ; suppression d'un objet non référencé. | Référence inexistante ou suppression d'un objet encore référencé. |
 
-Les validations locales seront testées dans les entités ; les contraintes d'unicité et de clés étrangères seront vérifiées sur MySQL 8.
+Les imports, prêts, réservations et changements d'état physique restent hors de cette étape.
