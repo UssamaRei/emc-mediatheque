@@ -73,3 +73,17 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - `InvalidMembership` pour les invariants des deux entités : signaler les erreurs métier sans exception générique ni interception globale.
 - Clé étrangère sans cascade de suppression : protéger une formule utilisée et conserver les formules quand un adhérent est supprimé.
 - Paramètres de prêt stockés seulement à ce stade : l'emprunt, sa durée et le contrôle des prêts simultanés seront traités dans la tâche prêts.
+
+## 2026-12-02 — Prêts et retours
+
+- `Loan` conserve l'échéance calculée : préserver l'historique sans recalculer sa durée à chaque lecture de la formule.
+- Échéance plafonnée à la fin d'adhésion : ne pas accorder un prêt dont l'échéance dépasserait la validité connue du membre.
+- Quota basé sur tous les prêts non retournés : un retard ne libère pas une place d'emprunt.
+- Prêt réservé aux exemplaires en bon état : refuser un document perdu ou endommagé avant son attribution.
+- Retour possible après expiration, mais jamais deux fois ni avant l'emprunt : clôturer les prêts tardifs tout en gardant une chronologie cohérente.
+- Référence active nullable et unique, distincte de la référence historique : garantir une seule attribution active en base sans supprimer les prêts retournés.
+- Verrous membre puis exemplaire et lectures actives verrouillées : sérialiser les demandes sans dépendre d'un instantané de transaction périmé.
+- Recharge verrouillée lors du retour : vérifier l'état persistant même si Doctrine possède déjà l'objet en mémoire.
+- Un service readonly par cas d'usage : isoler les transactions dans `BorrowCopy` et `ReturnCopy` sans classe Manager ni interface personnalisée.
+- Tests concurrents avec deux connexions et commits réels : vérifier le blocage puis le refus après commit, avec nettoyage ciblé des seules données de test.
+- Réservations et pénalités différées : compléter leurs règles dans les prochaines tâches sans les déclarer atteintes dans le bilan.

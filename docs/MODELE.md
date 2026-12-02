@@ -2,9 +2,9 @@
 
 ## Périmètre et état
 
-Le modèle couvre le catalogue, les adhérents et leurs formules d'abonnement.
-Les huit entités Doctrine et les deux migrations sont implémentées et vérifiées sur MySQL 8.4.
-Les prêts, réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
+Le modèle couvre le catalogue, les adhérents, leurs formules et les prêts/retours.
+Les neuf entités Doctrine et les trois migrations sont implémentées et vérifiées sur MySQL 8.4.
+Les réservations, pénalités et transferts seront ajoutés lors de leurs tâches respectives.
 Le niveau 1 du challenge n'est donc pas encore atteint.
 
 ## Les trois niveaux d'un document
@@ -179,7 +179,7 @@ Le plafond technique de 32767 correspond au stockage `SMALLINT` signé ; ce n'es
 - Un jour avant le début ou après la fin renvoie `false` ; les tests sont indépendants de l'horloge de la machine.
 - Les objets date fournis par l'appelant ne sont pas modifiés.
 
-Les paramètres de prêt sont stockés et relus ; leur application lors d'un emprunt sera implémentée avec les prêts.
+Les paramètres de prêt sont appliqués par le cas d'usage `BorrowCopy` et l'entité `Loan` décrits ci-dessous.
 Les renouvellements d'adhésion, changements de formule et historique d'abonnement ne sont pas encore implémentés.
 
 ### Intégrité et tests
@@ -196,4 +196,46 @@ Les renouvellements d'adhésion, changements de formule et historique d'abonneme
 | Formule obligatoire | Référence vers une formule persistée. | Formule inexistante ou référence nulle en base. |
 | Suppression | Formule inutilisée ; adhérent sans prêts, sans supprimer sa formule. | Suppression d'une formule encore utilisée par un adhérent. |
 
-Les imports, prêts, réservations et changements d'état physique restent hors de cette étape.
+## Prêts et retours
+
+```mermaid
+erDiagram
+    LIBRARY_MEMBER ||--o{ LOAN : borrows
+    COPY ||--o{ LOAN : history
+    COPY |o--o| LOAN : active
+    LOAN {
+        int id PK
+        int member_id FK
+        int copy_id FK
+        int active_copy_id FK,UK "nullable"
+        date started_on
+        date due_on
+        date returned_on "nullable"
+    }
+```
+
+La table `loan` conserve le membre et l'exemplaire historiques via des clés étrangères obligatoires.
+`active_copy_id` référence le même exemplaire pendant le prêt ; le retour le passe à `NULL` sans modifier `copy_id`.
+Son index unique empêche deux prêts actifs du même exemplaire, tout en permettant plusieurs prêts retournés.
+L'état du prêt est déduit de `returned_on` ; aucune colonne de statut supplémentaire n'est stockée.
+
+### Règles et transaction
+
+- L'adhésion doit être active au jour d'emprunt et l'exemplaire en bon état.
+- Le nombre de prêts non retournés doit rester inférieur au quota de la formule ; un prêt en retard compte encore.
+- Un exemplaire déjà prêté ne peut pas être emprunté une seconde fois.
+- L'échéance est le jour d'emprunt plus la durée de la formule, plafonnée à la fin d'adhésion incluse ; elle est stockée sur le prêt.
+- Le retour est autorisé une seule fois, au plus tôt le jour d'emprunt ; il reste possible après expiration de l'adhésion ou de l'échéance.
+- Le retour préserve les dates et relations historiques et libère la place dans le quota.
+- Les dates sont des jours calendaires locaux ; les appelants fournissent le jour du Maroc, sans dépendance implicite à l'horloge.
+- Un membre ou exemplaire référencé par l'historique ne peut pas être supprimé.
+
+`BorrowCopy` ouvre une transaction et verrouille le membre puis l'exemplaire ; les prêts actifs sont lus avec verrou pour éviter un instantané périmé dans une transaction existante.
+`ReturnCopy` verrouille et recharge le prêt avant de le clôturer ; les objets déjà chargés ne masquent donc pas un retour concurrent.
+Les erreurs métier sont des `InvalidLoan` ; les erreurs techniques de verrouillage restent des exceptions Doctrine, sans interception globale.
+
+`tests/Unit/LoanTest.php` couvre les dates, l'adhésion, les états physiques, l'échéance et les retours en succès et en échec.
+`tests/Integration/LoansTest.php` couvre la persistance, les quotas, l'occupation, l'index unique, les références historiques et deux connexions MySQL indépendantes.
+Dans les tests de concurrence, la seconde connexion atteint un délai de verrouillage court, puis une nouvelle tentative après le commit vérifie le refus métier ; les données de ces scénarios sont nettoyées par identifiant.
+
+Les réservations, prolongations, pénalités, imports et changements d'état physique restent à implémenter.

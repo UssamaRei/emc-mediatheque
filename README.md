@@ -6,10 +6,11 @@ Dépôt public : [UssamaRei/emc-mediatheque](https://github.com/UssamaRei/emc-me
 
 ## État actuel
 
-Le catalogue et les adhésions disposent de huit entités Doctrine, de deux migrations MySQL et de 150 tests automatisés.
+Le catalogue, les adhésions et les prêts disposent de neuf entités Doctrine, de trois migrations MySQL et de 178 tests automatisés.
 Les œuvres, éditions, exemplaires et contributions peuvent être persistés avec validation des champs, ISBN, unicité et intégrité référentielle.
-Les adhérents ont un numéro unique, une formule et une période de validité ; les formules définissent quota et durée de prêt, dont l'application sera ajoutée avec les emprunts.
-**Aucun niveau complet n'est encore atteint** : les prêts, données de démonstration et écrans restent à réaliser.
+Les emprunts contrôlent la validité de l'adhésion, le quota, l'état physique et la disponibilité de l'exemplaire ; les retours libèrent l'exemplaire et conservent l'historique.
+Les échéances suivent la durée de la formule, plafonnée à l'expiration de l'adhésion ; les transactions protègent les emprunts concurrents.
+**Aucun niveau complet n'est encore atteint** : les données de démonstration et écrans restent à réaliser.
 
 ## Prérequis
 
@@ -58,7 +59,7 @@ Pour démarrer le serveur PHP de développement :
 php -S 127.0.0.1:8000 -t public
 ```
 
-Il n'y a pas encore de page applicative ; le catalogue et les adhésions sont vérifiés par les tests et les commandes Doctrine.
+Il n'y a pas encore de page applicative ; le catalogue, les adhésions et les prêts sont vérifiés par les tests et les commandes Doctrine.
 Arrêter PHP avec Ctrl+C ; arrêter MySQL sans supprimer les données avec `docker compose --env-file .env.local stop database`.
 
 ## Vérification
@@ -72,15 +73,15 @@ php bin/console doctrine:schema:validate
 php bin/phpunit
 ```
 
-Résultat vérifié : **150 tests, 278 assertions**, sur PHP 8.2 et MySQL 8.4.
+Résultat vérifié : **178 tests, 336 assertions**, sur PHP 8.2 et MySQL 8.4, dont deux connexions concurrentes pour les emprunts.
 Le rollback puis la réapplication de chaque migration ont également été vérifiés sur la base de test.
 La suite `unit` peut être exécutée séparément avec `php bin/phpunit --testsuite unit`.
-Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` et annulent leurs transactions après chaque test.
+Les tests d'intégration refusent toute base autre que `emc_mediatheque_test` ; ils annulent leurs transactions ou suppriment leurs seules données de test après les scénarios nécessitant des commits réels.
 
 ## Travail restant
 
-- Niveau 1 : prêts, données de démonstration et back-office ; compléter le modèle et les migrations correspondants.
-- Niveau 2 : prêts selon abonnement, file de réservations, prolongations, retards, pertes et dégradations, avec tests.
+- Niveau 1 : données de démonstration et back-office des objets principaux.
+- Niveau 2 : file de réservations, prolongations, pénalités de retard, gestion des pertes et dégradations, avec tests.
 - Niveau 3 : comptes et rôles, catalogue public, espace adhérent et statistiques.
 - Niveau 4 : import ISBN avec Open Library.
 - Niveau 5 : lancement Docker de l'application complète, guide INSTALL.md et vérification sur machine propre.
