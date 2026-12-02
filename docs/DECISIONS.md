@@ -127,3 +127,12 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Verrou d'édition avant les copies et les prêts : sérialiser allocation, retour et emprunt sur la même édition.
 - Libération puis flush avant réattribution : éviter une collision transitoire de la contrainte unique sur la copie retenue.
 - Actualisation à chaque opération ou sur bouton : traiter les délais sans introduire de tâche planifiée non demandée.
+
+## 2026-12-02 — Prolongations et incidents
+
+- Une prolongation avant retard, sans demande ouverte sur l'édition : respecter les lecteurs en attente et limiter les renouvellements en chaîne.
+- Nouvelle échéance plafonnée à l'expiration d'adhésion : ne pas dépasser la validité connue du membre.
+- Retard à 1 MAD par jour après échéance, plafonné à 50 MAD : choisir une règle explicite et testable, sans calcul en flottants.
+- Arrêt des pénalités au retour : conserver le montant de retard historique au lieu de continuer à facturer un prêt clôturé.
+- Perte à 200 MAD et dégradation à 50 MAD, en plus du retard : poser des montants de démonstration documentés, sans paiement réel.
+- Incident clôturant le prêt et marquant l'exemplaire : libérer le quota sans remettre un document perdu ou abîmé en circulation.

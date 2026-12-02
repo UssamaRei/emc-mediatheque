@@ -41,6 +41,8 @@ class Copy
         $this->library = $site;
     }
 
+    public function mark(CopyCondition $condition): void { $this->physicalCondition = $condition; }
+
     public function getId(): ?int
     {
         return $this->id;

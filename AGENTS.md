@@ -4,7 +4,7 @@
 
 - Subject 4 of the EMC PFE Challenge: a network of two media libraries.
 - Symfony 7.4, PHP 8.2+, MySQL 8, Doctrine ORM and migrations.
-- Complete one small task, verify it, explain the result, then wait for the user.
+- Work in small verified increments and continue autonomously; the user explicitly removed pauses on 2026-12-02.
 - Before each task, recheck the supplied `enonce-pfe-challenge.zip` (README, approach and topic 4) and update `docs/CHALLENGE.md` against verified results.
 - YAGNI/KISS: implement only the current task.
 - Explain each non-trivial choice in one line in docs/DECISIONS.md.

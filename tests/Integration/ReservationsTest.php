@@ -140,4 +140,18 @@ final class ReservationsTest extends KernelTestCase
         self::assertSame(ReservationState::Cancelled, $first->getState());
         self::assertSame(ReservationState::Ready, $next->getState());
     }
+
+    public function testRenewalRefusedWhenReaderWaits(): void
+    {
+        $loan = $this->borrow(); $this->reserve();
+        $this->expectException(\App\Exception\InvalidLoan::class);
+        (new \App\Service\RenewLoan($this->em))->renew($loan->getId(), $this->day());
+    }
+
+    public function testRenewalAllowedWithoutReservation(): void
+    {
+        $loan = $this->borrow();
+        (new \App\Service\RenewLoan($this->em))->renew($loan->getId(), $this->day());
+        self::assertSame('2026-12-31', $loan->getDueOn()->format('Y-m-d'));
+    }
 }
