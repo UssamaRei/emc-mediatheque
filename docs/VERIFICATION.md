@@ -15,7 +15,7 @@ Vérifications effectuées le 2 décembre 2026, avec PHP 8.2, Symfony 7.4 et MyS
 | API réelle | Import Open Library réussi depuis l'interface en mode production. |
 | Redémarrage | Catalogue préservé, avec 301 œuvres après ajout d'un import réel au jeu initial de 300. |
 | Installation propre | Archive Git de la révision 97da9a7 extraite sans vendor ni configurations locales ; start.ps1 exécuté avec nouveaux secrets et nouveau projet/volumes Docker, deux services sains. |
-| Note PDF | Une page, extraction vérifiée et rendu PNG inspecté visuellement. |
+| Note PDF | Source LaTeX versionnée, compilation XeLaTeX, une page vérifiée et rendu PNG inspecté visuellement. |
 | Traces IA | Archive locale avec messages visibles, règles, décisions, Git et tests ; secrets locaux et blocs d'instructions internes absents lors du contrôle. |
 
 Les essais ont été faits sur le poste existant, dans des conteneurs isolés ; aucun second ordinateur physique n'a été utilisé.

@@ -165,3 +165,9 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Cache de production vidé au démarrage du conteneur : éviter de conserver un conteneur de services périmé après une mise à jour de l'image.
 - Contributeurs affichés sur la fiche publique : rendre visibles les auteurs et rôles importés.
 - Tests de lien compte/adhérent et d'identité des réservations : vérifier aussi les invariants et les tentatives d'impersonation, au-delà des pages de connexion.
+
+## 2026-12-02 — Note en LaTeX
+
+- Source LaTeX versionnée et compilation XeLaTeX : rendre la note éditable et reproductible dans le format demandé par le candidat.
+- Deux passes et contrôle d'une page : stabiliser les métadonnées de liens et respecter la contrainte de synthèse.
+- Police Arial disponible localement, repli Latin Modern Sans : préserver la présentation tout en permettant la compilation sur un autre poste.

@@ -27,7 +27,7 @@ Source : README, démarche et sujet 4 de l'archive fournie, relus pendant le dé
 ## Rendu
 
 - [x] Dépôt public poussé par incréments et historique conservé.
-- [x] Note conceptuelle d'une page : output/pdf/note-conceptuelle.pdf, rendue et vérifiée visuellement.
+- [x] Note conceptuelle d'une page : output/pdf/note-conceptuelle.pdf, compilée avec XeLaTeX depuis docs/note-conceptuelle.tex, rendue et vérifiée visuellement.
 - [x] Bonus préparé : output/ai/traces-ia.zip avec messages visibles expurgés, règles, décisions, historique Git et tests ; archive gardée locale.
 - [x] Brouillon d'email dans SUBMISSION.md avec sujet et pièces jointes.
 - [ ] Email à pfe@educationmedia.ma : envoi explicite par le candidat, non effectué automatiquement.

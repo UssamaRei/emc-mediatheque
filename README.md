@@ -96,5 +96,6 @@ Le démarrage de démonstration reste lié à 127.0.0.1 ; une mise en production
 - [Modèle et diagrammes](docs/MODELE.md), [journal de décisions](docs/DECISIONS.md), [installation](INSTALL.md).
 - [Bilan des vérifications](docs/VERIFICATION.md).
 - [Note conceptuelle d'une page](output/pdf/note-conceptuelle.pdf).
+- [Source LaTeX de la note](docs/note-conceptuelle.tex) : régénération avec XeLaTeX et Python/pypdf via `python tools/build_note.py`. Le script compile deux fois, vérifie la page unique et garde les fichiers auxiliaires dans var/latex.
 - [Rendu et brouillon d'email](docs/SUBMISSION.md).
 - Traces IA facultatives : output/ai/traces-ia.zip, conservées localement et exclues du dépôt public.
