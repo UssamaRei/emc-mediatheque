@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class OfficeController extends AbstractController
 {
     #[Route('/', name: 'home', methods: ['GET'])]
-    public function home(): Response { return $this->redirectToRoute('office', ['type'=>'works']); }
+    public function home(): Response { return $this->redirectToRoute('catalogue'); }
     #[Route('/office/{type}', name: 'office', methods: ['GET'])]
     public function index(string $type, Request $r, RecordScreen $screen): Response
     {
@@ -22,6 +22,7 @@ final class OfficeController extends AbstractController
     #[Route('/office/{type}/save/{id}', name: 'office_save', methods: ['POST'], requirements: ['id'=>'[0-9]+'])]
     public function save(string $type, int $id, Request $r, SaveRecord $save): Response
     {
+        if (in_array($type, ['plans','libraries'], true)) { $this->denyAccessUnlessGranted('ROLE_ADMIN'); }
         $this->denyAccessUnlessGrantedToken($r, $type);
         $save->save($type, $id, $r->request->all());
         return $this->redirectToRoute('office', ['type'=>$type]);
@@ -29,6 +30,7 @@ final class OfficeController extends AbstractController
     #[Route('/office/{type}/delete/{id}', name: 'office_delete', methods: ['POST'], requirements: ['id'=>'[0-9]+'])]
     public function delete(string $type, int $id, Request $r, DeleteRecord $delete): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $this->denyAccessUnlessGrantedToken($r, $type);
         $delete->delete($type, $id);
         return $this->redirectToRoute('office', ['type'=>$type]);

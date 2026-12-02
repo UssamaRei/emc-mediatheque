@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\{Contribution, Contributor, Copy, Edition, Library, Loan, Member, SubscriptionPlan, Work, Reservation};
+use App\Entity\{Contribution, Contributor, Copy, Edition, Library, Loan, Member, SubscriptionPlan, Work, Reservation, Account};
 use App\Enum\{ContributorRole, CopyCondition, MediaKind};
 use App\Exception\InvalidDemo;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,7 +14,7 @@ final readonly class LoadDemo
     private const TABLES = ['libraries' => Library::class, 'plans' => SubscriptionPlan::class,
         'members' => Member::class, 'works' => Work::class, 'editions' => Edition::class,
         'copies' => Copy::class, 'contributors' => Contributor::class,
-        'contributions' => Contribution::class, 'loans' => Loan::class, 'reservations' => Reservation::class];
+        'contributions' => Contribution::class, 'loans' => Loan::class, 'reservations' => Reservation::class, 'accounts' => Account::class];
 
     public function __construct(private EntityManagerInterface $em)
     {

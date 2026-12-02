@@ -88,7 +88,7 @@ class Loan
         $this->replacementCents = $condition === CopyCondition::Lost ? 20000 : 5000;
     }
 
-    public function penaltyCents(\DateTimeImmutable $day): int
+    public function penaltyCents(\DateTimeInterface $day): int
     {
         $end = $this->returnedOn ?? $day;
         $zone = new \DateTimeZone('UTC');

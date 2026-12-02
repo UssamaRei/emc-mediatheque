@@ -17,6 +17,13 @@ final class OfficeTest extends WebTestCase
         self::assertSame('emc_mediatheque_test', $this->em->getConnection()->getDatabase());
         $this->em->getConnection()->beginTransaction();
         (new LoadDemo($this->em))->load(new \DateTimeImmutable('2026-12-02'));
+        $this->login();
+    }
+    private function login(): void
+    {
+        $account = new \App\Entity\Account('testadmin', password_hash('test-only-password', PASSWORD_DEFAULT), \App\Enum\AccountRole::Admin);
+        $this->em->persist($account); $this->em->flush();
+        $this->client->loginUser($account);
     }
     protected function tearDown(): void
     {

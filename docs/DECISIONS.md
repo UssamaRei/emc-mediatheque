@@ -136,3 +136,12 @@ Cette étape est documentaire : les règles du catalogue ne sont pas encore impl
 - Arrêt des pénalités au retour : conserver le montant de retard historique au lieu de continuer à facturer un prêt clôturé.
 - Perte à 200 MAD et dégradation à 50 MAD, en plus du retard : poser des montants de démonstration documentés, sans paiement réel.
 - Incident clôturant le prêt et marquant l'exemplaire : libérer le quota sans remettre un document perdu ou abîmé en circulation.
+
+## 2026-12-02 — Comptes et produit
+
+- Comptes distincts des adhérents : conserver les données métier sans imposer un accès web à chaque membre.
+- Rôles adhérent, bibliothécaire et administrateur : limiter l'espace membre à ses propres objets, les opérations courantes au personnel et les suppressions/configurations à l'administrateur.
+- Mot de passe haché et CSRF de connexion : ne jamais stocker un mot de passe en clair dans la base ou le dépôt.
+- Comptes de démonstration créés via DEMO_PASSWORD local : préserver les identifiants existants sans publier un secret fixe.
+- Catalogue public paginé et recherche par titre paramétrée : permettre la consultation sans exposer les données des emprunteurs.
+- Rotation calculée sur tout l'historique : afficher une définition stable et explicite plutôt qu'un indicateur sans période.
